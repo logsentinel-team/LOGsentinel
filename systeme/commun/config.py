@@ -25,6 +25,9 @@ DEFAUTS = {
     "ZIP_TRACEBENCH": "data/HDFS_v3_TraceBench.zip",
     "DONNEES_V1": "hdfs_v1/data",
     "DONNEES_V3": "hdfs_v3/data",
+
+
+    "SEUIL_CONFIANCE": "0.5",
 }
 
 

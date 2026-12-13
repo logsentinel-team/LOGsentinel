@@ -10,6 +10,8 @@ from coeur.diagnostiqueur_client import FauxDiagnostiqueur
 from commun.schemas import Span
 
 
+from commun import statuts
+
 def det(i, couleur="orange", bloc="blk_1", score=0.5, trace_id=None):
     return Detection(detection_id=f"d-{i}", block_id=bloc, couche=1,
                      couleur=couleur, score=score, trace_id=trace_id,
@@ -116,3 +118,49 @@ async def test_une_seule_recherche_et_un_seul_diagnostic():
     c.lancer_enrichissement(a)
     await c._taches[a.alert_id]
     assert diag.appels == 1
+
+
+
+# ---------------- ALE04 ----------------
+class SourceIncomplete:
+    async def chercher(self, trace_id):
+        return [Span(trace_id=trace_id, span_id="s1", recu_a=datetime.now())]
+
+
+async def lancer(c, a):
+    c.lancer_enrichissement(a)
+    await c._taches[a.alert_id]
+    return c.stockage.lire(a.alert_id)
+
+
+async def test_sans_trace():
+    c = Coordinateur(StockageMemoire(), source_spans=SourceVide(),
+                     diagnostiqueur=FauxDiagnostiqueur(), essais=2, delai_s=0)
+    a = c.traiter_detection(det(1, "rouge", bloc="blk_s", trace_id=None))
+    r = await lancer(c, a)
+    assert r.statut == statuts.SANS_TRACE and r.diagnostic is None
+
+
+async def test_trace_incomplete_pas_de_diagnostic():
+    diag = FauxDiagnostiqueur()
+    c, a = monter(diag, source=SourceIncomplete())
+    r = await lancer(c, a)
+    assert r.statut == statuts.TRACE_INCOMPLETE
+    assert diag.appels == 0
+
+
+async def test_incertain_sous_le_seuil():
+    diag = FauxDiagnostiqueur(resultat={"type": "panne_datanode", "confiance": 0.3,
+                                        "deuxieme_choix": "panne_reseau"})
+    c, a = monter(diag)
+    r = await lancer(c, a)
+    assert r.statut == statuts.INCERTAIN
+    assert r.diagnostic.confiance == 0.3      # le diagnostic reste écrit
+
+
+async def test_confiance_egale_au_seuil_est_fiable():
+    diag = FauxDiagnostiqueur(resultat={"type": "x", "confiance": 0.5,
+                                        "deuxieme_choix": None})
+    c, a = monter(diag)
+    r = await lancer(c, a)
+    assert r.statut == statuts.DIAGNOSTIQUEE

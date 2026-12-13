@@ -1,24 +1,27 @@
 import asyncio
 import logging
 
+from commun.config import CONFIG
 from commun.schemas import Alerte, Detection, Diagnostic, EntreeHistorique
+from commun import statuts
 from coeur.recherche_trace import chercher_trace, COMPLETE
 
 log = logging.getLogger(__name__)
-
+SEUIL_CONFIANCE_DEFAUT = float(CONFIG["SEUIL_CONFIANCE"])
 
 class Coordinateur:
     """Une alerte par bloc : créée à la première détection, mise à jour ensuite."""
 
     def __init__(self, stockage, source_spans=None, diagnostiqueur=None,
-                 essais=None, delai_s=None):
+                 essais=None, delai_s=None, seuil_confiance=None):
         # diagnostiqueur : objet avec diagnostiquer(spans) -> dict
         #   {"type": str, "confiance": float, "deuxieme_choix": str | None}
         self.stockage = stockage
         self.source_spans = source_spans
         self.diagnostiqueur = diagnostiqueur
-        self._essais = essais      # None = valeurs par défaut du config
+        self._essais = essais
         self._delai_s = delai_s
+        self._seuil = SEUIL_CONFIANCE_DEFAUT if seuil_confiance is None else seuil_confiance
         self._taches: dict[str, asyncio.Task] = {}
 
     @staticmethod
@@ -80,26 +83,32 @@ class Coordinateur:
         if self._delai_s is not None:
             options["delai_s"] = self._delai_s
 
-        statut, spans = await chercher_trace(
+        resultat, spans = await chercher_trace(
             alerte.trace_id, self.source_spans, **options
         )
 
         diagnostic = None
-        if statut == COMPLETE and self.diagnostiqueur is not None:
-            try:
-                # Le modèle est lourd : on le sort de la boucle asyncio
-                brut = await asyncio.to_thread(self.diagnostiqueur.diagnostiquer, spans)
-                diagnostic = Diagnostic(
-                    type=brut["type"],
-                    confiance=brut["confiance"],
-                    deuxieme_choix=brut.get("deuxieme_choix"),
-                )
-                statut = "diagnostiquee"
-            except Exception:
-                log.exception("Erreur du diagnostiqueur pour %s", alert_id)
-                statut = "erreur_modele"
-        elif statut == COMPLETE:
-            statut = "trace_trouvee"   # pas de diagnostiqueur branché
+        if resultat == COMPLETE:
+            if self.diagnostiqueur is None:
+                statut = statuts.TRACE_TROUVEE
+            else:
+                try:
+                    # Modèle synchrone : hors de la boucle asyncio
+                    brut = await asyncio.to_thread(
+                        self.diagnostiqueur.diagnostiquer, spans)
+                    diagnostic = Diagnostic(
+                        type=brut["type"], confiance=brut["confiance"],
+                        deuxieme_choix=brut.get("deuxieme_choix"))
+                    statut = (statuts.DIAGNOSTIQUEE
+                              if diagnostic.confiance >= self._seuil
+                              else statuts.INCERTAIN)
+                except Exception:
+                    log.exception("Erreur du diagnostiqueur pour %s", alert_id)
+                    statut = statuts.ERREUR_MODELE
+        else:
+            # sans_trace, trace_introuvable, trace_incomplete :
+            # pas de diagnostic (caractéristiques absentes ou faussées)
+            statut = resultat
 
         alerte = self.stockage.lire(alert_id)  # relire : elle a pu changer
         alerte.statut = statut
