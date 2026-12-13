@@ -1,14 +1,18 @@
+import time
 from datetime import datetime
+
 from commun.schemas import Detection
 from coeur.coordinateur import Coordinateur
 from tests.stockage import StockageMemoire
 
 
-def det(i, couleur="orange", bloc="blk_1", score=0.5):
+def det(i, couleur="orange", bloc="blk_1", score=0.5, trace_id=None):
     return Detection(detection_id=f"d-{i}", block_id=bloc, couche=1,
-                     couleur=couleur, score=score, horodatage=datetime.now())
+                     couleur=couleur, score=score, trace_id=trace_id,
+                     horodatage=datetime.now())
 
 
+# ---------------- ALE01 ----------------
 def test_premiere_detection_cree_alerte():
     c = Coordinateur(StockageMemoire())
     a = c.traiter_detection(det(1))
@@ -35,4 +39,22 @@ def test_idempotence():
     for _ in range(3):
         a = c.traiter_detection(det(1))
     assert len(a.historique) == 1
-    
+
+
+# ---------------- ALE02 ----------------
+class SourceVide:
+    async def chercher(self, trace_id):
+        return []
+
+
+async def test_attente_ne_bloque_pas():
+    c = Coordinateur(StockageMemoire(), source_spans=SourceVide())
+    d = det(1, "rouge", bloc="blk_9", score=0.9, trace_id="t9")
+    debut = time.perf_counter()
+    a = c.traiter_detection(d)
+    c.lancer_enrichissement(a)
+    assert time.perf_counter() - debut < 0.1   # rend la main tout de suite
+    c.lancer_enrichissement(a)                 # 2e appel : pas de 2e tâche
+    assert len(c._taches) == 1
+    for t in c._taches.values():
+        t.cancel()

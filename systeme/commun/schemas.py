@@ -39,3 +39,12 @@ class Alerte(BaseModel):
     trace_id: Optional[str] = None
     diagnostic: Optional[Diagnostic] = None
     explication: str = "explication en attente"
+
+
+class Span(BaseModel):
+    trace_id: str
+    span_id: str
+    parent_id: Optional[str] = None
+    operation: str = ""
+    fin: Optional[datetime] = None      # None = span pas encore terminé
+    recu_a: Optional[datetime] = None   # heure d'arrivée dans l'index
