@@ -1,0 +1,41 @@
+from datetime import datetime
+from typing import Optional
+from pydantic import BaseModel, Field
+
+
+class Detection(BaseModel):
+    detection_id: str
+    block_id: str
+    couche: int
+    couleur: str  # "rouge" ou "orange"
+    score: float
+    raison: str = ""
+    evenements: list[str] = Field(default_factory=list)
+    trace_id: Optional[str] = None
+    horodatage: datetime
+
+
+class EntreeHistorique(BaseModel):
+    detection_id: str
+    couche: int
+    couleur: str
+    score: float
+    horodatage: datetime
+
+
+class Diagnostic(BaseModel):
+    type: str
+    confiance: float
+    deuxieme_choix: Optional[str] = None
+
+
+class Alerte(BaseModel):
+    alert_id: str
+    block_id: str
+    couleur: str
+    statut: str = "en_attente"
+    dernier_score: float
+    historique: list[EntreeHistorique] = Field(default_factory=list)
+    trace_id: Optional[str] = None
+    diagnostic: Optional[Diagnostic] = None
+    explication: str = "explication en attente"
