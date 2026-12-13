@@ -21,6 +21,8 @@ class EntreeHistorique(BaseModel):
     couleur: str
     score: float
     horodatage: datetime
+    raison: str = ""
+    evenements: list[str] = Field(default_factory=list)
 
 
 class Diagnostic(BaseModel):

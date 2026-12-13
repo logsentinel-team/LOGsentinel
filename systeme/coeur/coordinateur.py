@@ -37,6 +37,7 @@ class Coordinateur:
         entree = EntreeHistorique(
             detection_id=det.detection_id, couche=det.couche,
             couleur=det.couleur, score=det.score, horodatage=det.horodatage,
+            raison=det.raison, evenements=det.evenements,
         )
 
         if alerte is None:
