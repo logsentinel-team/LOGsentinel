@@ -14,6 +14,8 @@ from commun.schemas import Alerte
 import numpy as np
 from coeur.phrases_diagnostic import phrase_pour
 
+from coeur.phrases_diagnostic import phrase_raison
+
 log = logging.getLogger(__name__)
 
 RAISON_JAMAIS_VU = "evenement_jamais_vu"
@@ -133,7 +135,7 @@ def raisons_principales(modele, X, explainer=None, top: int = 3) -> list[dict]:
             "impact": impact,
             # impact > 0 : cette valeur pousse VERS la classe prédite
             "pousse_vers_le_type": impact > 0,
-            "phrase": phrase_pour(nom, haute=impact > 0),
+            "phrase": phrase_raison(nom, float(X.iloc[0, i]), impact > 0),
         })
     return raisons
 

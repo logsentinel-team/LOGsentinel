@@ -12,3 +12,13 @@ uvicorn[standard]
 httpx
 # PyTorch CPU pour DeepLog, à installer à part :
 #   pip install torch --index-url https://download.pytorch.org/whl/cpu
+
+## Pour les tests
+pytest 
+pytest-asyncio
+
+pydantic  # data validation and serialization
+joblib    # chargement des modèles figés (.joblib) sans les réentraîner
+pyarrow   # moteur de lecture des fichiers .parquet
+xgboost   # modèle de diagnostic (xgboost_v3.joblib)
+shap      # explication du diagnostic
