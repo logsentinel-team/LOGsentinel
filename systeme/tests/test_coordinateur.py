@@ -6,6 +6,10 @@ from coeur.coordinateur import Coordinateur
 from tests.stockage import StockageMemoire
 
 
+from coeur.diagnostiqueur_client import FauxDiagnostiqueur
+from commun.schemas import Span
+
+
 def det(i, couleur="orange", bloc="blk_1", score=0.5, trace_id=None):
     return Detection(detection_id=f"d-{i}", block_id=bloc, couche=1,
                      couleur=couleur, score=score, trace_id=trace_id,
@@ -48,7 +52,7 @@ class SourceVide:
 
 
 async def test_attente_ne_bloque_pas():
-    c = Coordinateur(StockageMemoire(), source_spans=SourceVide())
+    c = Coordinateur(StockageMemoire(), source_spans=SourceVide(), essais=2, delai_s=0.1)
     d = det(1, "rouge", bloc="blk_9", score=0.9, trace_id="t9")
     debut = time.perf_counter()
     a = c.traiter_detection(d)
@@ -58,3 +62,57 @@ async def test_attente_ne_bloque_pas():
     assert len(c._taches) == 1
     for t in c._taches.values():
         t.cancel()
+
+
+
+# ---------------- ALE03 ----------------
+class SourceComplete:
+    async def chercher(self, trace_id):
+        return [Span(trace_id=trace_id, span_id="s1", fin=datetime.now(),
+                     recu_a=datetime.now())]
+
+
+def monter(diag, source=None):
+    c = Coordinateur(StockageMemoire(), source_spans=source or SourceComplete(),
+                     diagnostiqueur=diag, essais=2, delai_s=0)
+    a = c.traiter_detection(det(1, "rouge", bloc="blk_7", score=0.9, trace_id="t7"))
+    return c, a
+
+
+async def test_diagnostic_ecrit_dans_alerte():
+    diag = FauxDiagnostiqueur()
+    c, a = monter(diag)
+    c.lancer_enrichissement(a)
+    await c._taches[a.alert_id]
+    r = c.stockage.lire(a.alert_id)
+    assert r.statut == "diagnostiquee"
+    assert r.diagnostic.type == "panne_datanode"
+    assert r.diagnostic.confiance == 0.92
+    assert r.diagnostic.deuxieme_choix == "panne_reseau"
+
+
+async def test_erreur_modele():
+    c, a = monter(FauxDiagnostiqueur(erreur=RuntimeError("boom")))
+    c.lancer_enrichissement(a)
+    await c._taches[a.alert_id]
+    r = c.stockage.lire(a.alert_id)
+    assert r.statut == "erreur_modele" and r.diagnostic is None
+    assert r.couleur == "rouge"          # l'alerte reste exploitable
+
+
+async def test_pas_de_diagnostic_si_trace_introuvable():
+    diag = FauxDiagnostiqueur()
+    c, a = monter(diag, source=SourceVide())
+    c.lancer_enrichissement(a)
+    await c._taches[a.alert_id]
+    assert diag.appels == 0
+    assert c.stockage.lire(a.alert_id).statut == "trace_introuvable"
+
+
+async def test_une_seule_recherche_et_un_seul_diagnostic():
+    diag = FauxDiagnostiqueur()
+    c, a = monter(diag)
+    c.lancer_enrichissement(a)
+    c.lancer_enrichissement(a)
+    await c._taches[a.alert_id]
+    assert diag.appels == 1

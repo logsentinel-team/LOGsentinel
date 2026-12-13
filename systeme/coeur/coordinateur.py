@@ -1,7 +1,7 @@
 import asyncio
 import logging
 
-from commun.schemas import Alerte, Detection, EntreeHistorique
+from commun.schemas import Alerte, Detection, Diagnostic, EntreeHistorique
 from coeur.recherche_trace import chercher_trace, COMPLETE
 
 log = logging.getLogger(__name__)
@@ -10,12 +10,16 @@ log = logging.getLogger(__name__)
 class Coordinateur:
     """Une alerte par bloc : créée à la première détection, mise à jour ensuite."""
 
-    def __init__(self, stockage, source_spans=None):
-        # stockage : objet avec lire(alert_id) et ecrire(alerte)
-        # source_spans : objet avec `async chercher(trace_id)` (ALE02)
+    def __init__(self, stockage, source_spans=None, diagnostiqueur=None,
+                 essais=None, delai_s=None):
+        # diagnostiqueur : objet avec diagnostiquer(spans) -> dict
+        #   {"type": str, "confiance": float, "deuxieme_choix": str | None}
         self.stockage = stockage
         self.source_spans = source_spans
-        self._taches: dict[str, asyncio.Task] = {}  # une tâche max par bloc
+        self.diagnostiqueur = diagnostiqueur
+        self._essais = essais      # None = valeurs par défaut du config
+        self._delai_s = delai_s
+        self._taches: dict[str, asyncio.Task] = {}
 
     @staticmethod
     def _id_alerte(block_id: str) -> str:
@@ -70,8 +74,37 @@ class Coordinateur:
 
     async def _enrichir(self, alert_id: str) -> None:
         alerte = self.stockage.lire(alert_id)
-        statut, spans = await chercher_trace(alerte.trace_id, self.source_spans)
+        options = {}
+        if self._essais is not None:
+            options["essais"] = self._essais
+        if self._delai_s is not None:
+            options["delai_s"] = self._delai_s
+
+        statut, spans = await chercher_trace(
+            alerte.trace_id, self.source_spans, **options
+        )
+
+        diagnostic = None
+        if statut == COMPLETE and self.diagnostiqueur is not None:
+            try:
+                # Le modèle est lourd : on le sort de la boucle asyncio
+                brut = await asyncio.to_thread(self.diagnostiqueur.diagnostiquer, spans)
+                diagnostic = Diagnostic(
+                    type=brut["type"],
+                    confiance=brut["confiance"],
+                    deuxieme_choix=brut.get("deuxieme_choix"),
+                )
+                statut = "diagnostiquee"
+            except Exception:
+                log.exception("Erreur du diagnostiqueur pour %s", alert_id)
+                statut = "erreur_modele"
+        elif statut == COMPLETE:
+            statut = "trace_trouvee"   # pas de diagnostiqueur branché
+
         alerte = self.stockage.lire(alert_id)  # relire : elle a pu changer
-        alerte.statut = "trace_trouvee" if statut == COMPLETE else statut
+        alerte.statut = statut
+        if diagnostic is not None:
+            alerte.diagnostic = diagnostic
         self.stockage.ecrire(alerte)
-        # ALE03 : si COMPLETE, appeler le diagnostiqueur ici avec `spans`
+
+
