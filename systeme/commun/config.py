@@ -28,6 +28,7 @@ DEFAUTS = {
 
 
     "SEUIL_CONFIANCE": "0.5",
+    "SEUIL_HESITATION": "0.15",
 }
 
 

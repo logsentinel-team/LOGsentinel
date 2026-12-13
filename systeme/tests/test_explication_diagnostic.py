@@ -1,0 +1,68 @@
+import os
+import numpy as np
+import pandas as pd
+import pytest
+
+xgboost = pytest.importorskip("xgboost")
+pytest.importorskip("shap")
+
+from coeur.explicateur import (
+    detecter_hesitation, expliquer_diagnostic, raisons_principales,
+)
+from coeur.phrases_diagnostic import phrase_pour
+
+
+@pytest.fixture(scope="module")
+def petit_modele():
+    rng = np.random.default_rng(0)
+    X = pd.DataFrame(rng.normal(size=(300, 5)),
+                     columns=["duree_totale", "nb_spans", "nb_erreurs", "f4", "f5"])
+    y = np.where(X["duree_totale"] > 0.5, 2, np.where(X["nb_erreurs"] > 0, 1, 0))
+    m = xgboost.XGBClassifier(n_estimators=30, max_depth=3, random_state=0)
+    m.fit(X, y)
+    return m, X
+
+
+def test_phrase_connue_et_repli():
+    assert "durée" in phrase_pour("duree_totale", True)
+    assert "f4" in phrase_pour("f4", False)          # repli automatique
+
+
+def test_hesitation_detectee():
+    r = detecter_hesitation([0.45, 0.40, 0.15], ["a", "b", "c"], seuil=0.15)
+    assert r["hesitant"] and r["deuxieme_choix"] == "b"
+
+
+def test_pas_d_hesitation():
+    r = detecter_hesitation([0.9, 0.07, 0.03], ["a", "b", "c"], seuil=0.15)
+    assert not r["hesitant"] and r["premier_choix"] == "a"
+
+
+def test_trois_raisons_triees(petit_modele):
+    m, X = petit_modele
+    raisons = raisons_principales(m, X.iloc[[0]])
+    assert len(raisons) == 3
+    impacts = [abs(r["impact"]) for r in raisons]
+    assert impacts == sorted(impacts, reverse=True)
+    assert all(r["phrase"] for r in raisons)
+
+
+def test_expliquer_diagnostic_complet(petit_modele):
+    m, X = petit_modele
+    r = expliquer_diagnostic(m, X.iloc[[3]])
+    assert {"premier_choix", "confiance", "deuxieme_choix",
+            "hesitant", "raisons"} <= set(r)
+    assert 0 <= r["confiance"] <= 1 and len(r["raisons"]) == 3
+
+
+@pytest.mark.skipif(not os.path.exists("modeles/xgboost_v3.joblib"),
+                    reason="vrai modèle absent")
+def test_vrai_modele_sur_10_traces():
+    from coeur.explicateur import charger_diagnostic, expliquer_trace
+    p = charger_diagnostic("modeles/xgboost_v3.joblib")
+    t = pd.read_parquet("modeles/traces.parquet")
+    for i in range(10):
+        r = expliquer_trace(p, t.iloc[[i]])
+        assert r["premier_choix"] in p["pannes"]
+        assert len(r["raisons"]) == 3
+        assert 0 <= r["confiance"] <= 1
