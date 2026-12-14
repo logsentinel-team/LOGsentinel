@@ -1,0 +1,31 @@
+{
+  "fenetre": 10,
+  "embedding": 32,
+  "cachee": 64,
+  "couches": 2,
+  "lr": 0.001,
+  "batch": 2048,
+  "epoques_max": 20,
+  "patience": 3,
+  "fenetres_par_epoque_max": 3000000,
+  "top_k_essayes": [
+    5,
+    7,
+    9,
+    11
+  ],
+  "scores_essayes": [
+    "nombre",
+    "part"
+  ],
+  "top_k": 5,
+  "score_bloc": "nombre",
+  "seuil": 0.0,
+  "f1_val": 0.7888,
+  "epoques_faites": 8,
+  "perte_val_normal": 0.19956788246940385,
+  "temps_entrainement_min": 39.12869823773702,
+  "graine": 42,
+  "numeros": "0 remplissage, 1-30 E1-E30, 31 fin",
+  "date": "2026-12-09T05:13:37.595874"
+}

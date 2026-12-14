@@ -22,3 +22,9 @@ __pycache__/
 *.pt
 *.pkl
 *.joblib
+
+# Système temps réel
+.env
+systeme/donnees_simulees/
+node_modules/
+systeme/interface/dist/

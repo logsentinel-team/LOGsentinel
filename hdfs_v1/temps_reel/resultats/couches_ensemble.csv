@@ -1,0 +1,8 @@
+couches,precision,rappel,f1,VP,FP,FN,alertes,delai_median_s,delai_q90_s
+règles,1.0,0.4875,0.6554,544,0,572,544,4.0,7.0
+DeepLog,0.7288,0.9633,0.8298,1075,400,41,1475,3.0,36.0
+OCSVM sessions,0.9938,1.0,0.9969,1116,7,0,1123,64.0,122.5
+règles + DeepLog + OCSVM sessions,0.7357,1.0,0.8477,1116,401,0,1517,3.0,44.5
+règles + OCSVM sessions,0.9938,1.0,0.9969,1116,7,0,1123,60.0,121.5
+DeepLog + OCSVM sessions,0.7357,1.0,0.8477,1116,401,0,1517,3.0,44.5
+règles + DeepLog,0.7288,0.9633,0.8298,1075,400,41,1475,3.0,36.0

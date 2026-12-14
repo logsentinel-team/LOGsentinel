@@ -5,4 +5,5 @@ date,member,model,precision,recall,f1,VP,FP,FN,VN,n_test,n_anomalies,train_time_
 2026-11-23 11:56,Assia,One-Class SVM,0.9323,1.0,0.965,1116,81,0,85063,86260,1116,0.01,0.2,"Mon PC, CPU",one_class_svm_test.csv
 2026-11-23 07:05,Mouad,Comptage des WARN,1.0,0.1801,0.3052,201,0,915,85144,86260,1116,0.0,0.238752,"Intel64 Family 6 Model 142 Stepping 10, GenuineIntel",comptage_warn_test.csv
 2026-11-23 07:06,Mouad,PCA,0.8864,1.0,0.9398,1116,143,0,85001,86260,1116,0.009157,0.414055,"Intel64 Family 6 Model 142 Stepping 10, GenuineIntel",pca_test.csv
-
+2026-11-23 15:13,Rida,Arbre de décision,1.0,0.9973,0.9987,1113,0,3,85144,86260,1116,,,,arbre_decision_test.csv
+2026-11-23 15:13,Rida,Forêt aléatoire,0.9347,1.0,0.9662,1116,78,0,85066,86260,1116,,,,foret_aleatoire_test.csv

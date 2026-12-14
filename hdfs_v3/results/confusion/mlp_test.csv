@@ -1,0 +1,12 @@
+,Data_corruptBlk,Data_corruptMeta,Data_cutBlk,Data_cutMeta,Data_lossBlk,Data_lossMeta,Net_disconnectDN,Proc_killDN,Proc_suspendDN,Sys_deadDN,Sys_panicDN
+Data_corruptBlk,394,0,0,0,0,0,0,0,0,0,0
+Data_corruptMeta,0,467,0,79,0,0,0,0,0,0,0
+Data_cutBlk,0,0,569,0,0,0,0,0,0,0,0
+Data_cutMeta,0,304,0,260,0,0,0,0,0,0,0
+Data_lossBlk,0,0,0,0,540,0,0,0,1,0,0
+Data_lossMeta,0,0,0,0,0,14,1,0,2,0,0
+Net_disconnectDN,0,0,0,0,0,1,346,0,31,0,172
+Proc_killDN,0,0,0,0,0,2,9,557,39,49,0
+Proc_suspendDN,0,0,0,0,0,0,4,0,180,43,0
+Sys_deadDN,0,0,0,0,0,1,0,6,20,61,0
+Sys_panicDN,0,0,0,0,0,0,1,0,0,0,110

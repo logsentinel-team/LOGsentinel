@@ -1,0 +1,32 @@
+{
+  "settings": {
+    "number_of_shards": 1,
+    "number_of_replicas": 0
+  },
+  "mappings": {
+    "properties": {
+      "trace_id": {
+        "type": "keyword"
+      },
+      "titre": {
+        "type": "keyword"
+      },
+      "debut": {
+        "type": "date"
+      },
+      "fin": {
+        "type": "date"
+      },
+      "nb_spans": {
+        "type": "integer"
+      },
+      "statut": {
+        "type": "keyword"
+      },
+      "caracteristiques": {
+        "type": "object",
+        "enabled": false
+      }
+    }
+  }
+}

@@ -1,0 +1,4 @@
+date,member,model,precision,recall,f1,VP,FP,FN,VN,n_test,n_anomalies,train_time_min,pred_time_s,machine,pred_file
+2026-12-09 04:40,Temps reel,OCSVM sessions X=60,0.9938,1.0,0.9969,1116,7,0,85137,86260,1116,0.003,3.39,"i7-7600U 4 coeurs, 16 Go, CPU",ocsvm_sessions_test.csv
+2026-12-09 04:42,Temps reel,Regles couche 1,1.0,0.4875,0.6554,544,0,572,85144,86260,1116,,,"i7-7600U 4 coeurs, 16 Go, CPU",regles_test.csv
+2026-12-09 05:13,Temps reel,DeepLog corrige,0.7288,0.9633,0.8298,1075,400,41,84744,86260,1116,39.13,7.91,"i7-7600U 4 coeurs, 16 Go, CPU",deeplog_test.csv

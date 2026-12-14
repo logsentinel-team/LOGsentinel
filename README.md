@@ -10,20 +10,18 @@ Règle des encadrants : nous entraînons nos propres modèles (pas d'appel à un
 
 | Étape | Contenu | Dossier | État |
 |---|---|---|---|
-| 1. Choix des modèles sur HDFS_v1 | chaque membre entraîne et teste un ou deux modèles sur les mêmes données ; on compare et on garde les 2 ou 3 meilleurs | [`hdfs_v1/`](hdfs_v1/) | presque fini (DeepLog et Rida à noter) |
-| 2. Diagnostic sur HDFS_v3 | sur les traces HDFS_v3, trouver le type de panne des blocs que l'étape 1 a détectés comme anormaux | [`hdfs_v3/`](hdfs_v3/) | prêt à démarrer |
-| 3. Application LOGsentinel | les modèles retenus intégrés dans l'outil final, avec les alertes expliquées | à créer | à faire |
+| 1. Choix des modèles sur HDFS_v1 | chaque membre entraîne et teste un ou deux modèles sur les mêmes données ; on compare et on garde les 2 ou 3 meilleurs | [`hdfs_v1/`](hdfs_v1/) | fait |
+| 2. Diagnostic sur HDFS_v3 | sur les traces HDFS_v3, trouver le type de panne des blocs que l'étape 1 a détectés comme anormaux | [`hdfs_v3/`](hdfs_v3/) | fait |
+| 3. Application LOGsentinel | le système en temps réel : simulateur, détection en deux couches, diagnostic, alertes expliquées, interface | [`systeme/`](systeme/) | en cours (6 tâches) |
 
-## Où on en est (23 novembre 2026)
+## Où on en est (9 décembre 2026)
 
-- Fait : choix des données, cahier des charges, plan de travail HDFS_v1, dépôt Git.
-- Fait : outils communs de l'étape 1 (préparation des données, `evaluate.py`, `donnees.py`).
-- Fait : fichiers communs de l'étape 1 sur le Drive ; 6 modèles HDFS_v1 notés (classement dans [`hdfs_v1/README.md`](hdfs_v1/README.md)).
-- En cours : DeepLog (Abdelghani) et les modèles de Rida pour l'étape 1.
-- Fait : fichiers communs de l'étape 2 (28 419 traces anormales, 11 types de panne) et `evaluate.py` en F1 macro.
-- Prêt à démarrer : entraînement des modèles HDFS_v3, répartition dans [`hdfs_v3/README.md`](hdfs_v3/README.md).
-
-Le détail de l'étape 1 (règles, utilisation, répartition, classement des modèles) est dans [`hdfs_v1/README.md`](hdfs_v1/README.md).
+- Fait : étape 1, modèles HDFS_v1 entraînés et comparés ; étape 2, modèles HDFS_v3 entraînés et comparés.
+- Fait : modèles retenus et figés pour le temps réel (détails dans [`hdfs_v1/temps_reel/README.md`](hdfs_v1/temps_reel/README.md)) :
+  règles et DeepLog corrigé (couche 1, à chaque ligne), One-Class SVM sur sessions de 60 s (couche 2, F1 test 0,997),
+  XGBoost v3 pour le diagnostic (F1 macro test 0,847, [`hdfs_v3/modele_final/`](hdfs_v3/modele_final/)).
+- Fait : contrats communs ([`docs/contrats.md`](docs/contrats.md)) et squelette du système ([`systeme/`](systeme/)).
+- En cours : construction du système, répartie en 6 tâches (document « LogSentinel Tâches de réalisation »).
 
 ## Organisation du dépôt
 
@@ -32,6 +30,9 @@ LOGsentinel/
   data/          données brutes (HDFS_v1, HDFS_v3_TraceBench), non suivies par Git ; voir data/readme.md
   hdfs_v1/       étape 1 : entraînement et choix des modèles sur HDFS_v1
   hdfs_v3/       étape 2 : diagnostic du type de panne sur les traces HDFS_v3
+  docs/          contrats communs du système
+  systeme/       étape 3 : l'application en temps réel (voir systeme/README.md)
+  docker-compose.yml, .env.example : lancement du système
 ```
 
 ## Règles de travail

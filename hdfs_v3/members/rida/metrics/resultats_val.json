@@ -1,0 +1,28 @@
+{
+  "config": {
+    "hidden": 128,
+    "n_couches": 2,
+    "pooling": "mean",
+    "dropout": 0.3,
+    "lr": 0.001
+  },
+  "val_f1_macro": 0.7860448131183323,
+  "val_f1_par_classe": {
+    "Data_corruptBlk": 1.0,
+    "Data_corruptMeta": 0.6438876233864844,
+    "Data_cutBlk": 1.0,
+    "Data_cutMeta": 0.4794672586015538,
+    "Data_lossBlk": 1.0,
+    "Data_lossMeta": 0.9333333333333333,
+    "Net_disconnectDN": 0.791974656810982,
+    "Proc_killDN": 0.9261744966442953,
+    "Proc_suspendDN": 0.7866666666666666,
+    "Sys_deadDN": 0.48554913294797686,
+    "Sys_panicDN": 0.5994397759103641
+  },
+  "epoch": 28,
+  "train_time_min": 96.97616473436355,
+  "pred_time_s": 3.1999330520629883,
+  "mu": 2.3224525451660156,
+  "sigma": 2.7753255367279053
+}

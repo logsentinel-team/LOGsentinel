@@ -1,0 +1,82 @@
+# LOGsentinel : tout le projet en une commande (tâche INF).
+# Pour l'instant : docker compose up -d opensearch dashboards
+# Plus tard, quand les Dockerfile existent : docker compose --profile systeme up -d
+
+services:
+  opensearch:
+    image: opensearchproject/opensearch:2.18.0
+    environment:
+      - discovery.type=single-node
+      - DISABLE_SECURITY_PLUGIN=true
+      - DISABLE_INSTALL_DEMO_CONFIG=true
+      - OPENSEARCH_JAVA_OPTS=${OPENSEARCH_JAVA_OPTS:--Xms512m -Xmx512m}
+    ports:
+      - "9200:9200"
+    volumes:
+      - opensearch-donnees:/usr/share/opensearch/data
+
+  dashboards:
+    image: opensearchproject/opensearch-dashboards:2.18.0
+    environment:
+      - OPENSEARCH_HOSTS=["http://opensearch:9200"]
+      - DISABLE_SECURITY_DASHBOARDS_PLUGIN=true
+    ports:
+      - "5601:5601"
+    depends_on:
+      - opensearch
+
+  simulateur:
+    profiles: ["systeme"]
+    build: ./systeme/simulateur
+    env_file: .env
+    ports:
+      - "8100:8100"
+    volumes:
+      - ./data:/app/data:ro
+      - ./systeme/donnees_simulees:/app/systeme/donnees_simulees
+
+  adaptateur:
+    profiles: ["systeme"]
+    build: ./systeme/adaptateur
+    env_file: .env
+    environment:
+      - OPENSEARCH_URL=http://opensearch:9200
+    ports:
+      - "8200:8200"
+    volumes:
+      - ./systeme/donnees_simulees:/app/systeme/donnees_simulees:ro
+    depends_on:
+      - opensearch
+
+  coeur:
+    profiles: ["systeme"]
+    build: ./systeme/coeur
+    env_file: .env
+    environment:
+      - OPENSEARCH_URL=http://opensearch:9200
+    volumes:
+      - ./systeme/modeles:/app/systeme/modeles:ro
+    depends_on:
+      - opensearch
+
+  api:
+    profiles: ["systeme"]
+    build: ./systeme/api
+    env_file: .env
+    environment:
+      - OPENSEARCH_URL=http://opensearch:9200
+    ports:
+      - "8000:8000"
+    depends_on:
+      - opensearch
+
+  interface:
+    profiles: ["systeme"]
+    build: ./systeme/interface
+    ports:
+      - "5173:5173"
+    depends_on:
+      - api
+
+volumes:
+  opensearch-donnees:

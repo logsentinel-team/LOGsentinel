@@ -1,0 +1,2 @@
+date,member,model,precision_macro,recall_macro,f1_macro,pire_type,f1_pire_type,n_test,train_time_min,pred_time_s,machine,pred_file,f1_Data_corruptBlk,f1_Data_corruptMeta,f1_Data_cutBlk,f1_Data_cutMeta,f1_Data_lossBlk,f1_Data_lossMeta,f1_Net_disconnectDN,f1_Proc_killDN,f1_Proc_suspendDN,f1_Sys_deadDN,f1_Sys_panicDN
+2026-12-09 04:27,Modele final,XGBoost fige,0.8366,0.8617,0.8468,Sys_deadDN,0.6704,4263,0.388,0.102,"i7-7600U 4 coeurs, 16 Go, CPU",xgboost_v3_test.csv,1.0,0.7728,1.0,0.7563,0.9991,0.7222,0.8885,0.9537,0.8419,0.6704,0.7099

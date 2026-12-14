@@ -1,0 +1,102 @@
+{
+  "settings": {
+    "number_of_shards": 1,
+    "number_of_replicas": 0
+  },
+  "mappings": {
+    "properties": {
+      "alerte_id": {
+        "type": "keyword"
+      },
+      "block_id": {
+        "type": "keyword"
+      },
+      "cree_le": {
+        "type": "date"
+      },
+      "mis_a_jour_le": {
+        "type": "date"
+      },
+      "couleur": {
+        "type": "keyword"
+      },
+      "statut": {
+        "type": "keyword"
+      },
+      "trace_id": {
+        "type": "keyword"
+      },
+      "nb_detections": {
+        "type": "integer"
+      },
+      "derniere_detection": {
+        "properties": {
+          "source": {
+            "type": "keyword"
+          },
+          "score": {
+            "type": "float"
+          },
+          "seuil": {
+            "type": "float"
+          },
+          "session_numero": {
+            "type": "integer"
+          }
+        }
+      },
+      "diagnostic": {
+        "properties": {
+          "statut": {
+            "type": "keyword"
+          },
+          "type": {
+            "type": "keyword"
+          },
+          "confiance": {
+            "type": "float"
+          },
+          "second_type": {
+            "type": "keyword"
+          },
+          "second_confiance": {
+            "type": "float"
+          },
+          "modele": {
+            "type": "keyword"
+          }
+        }
+      },
+      "explication": {
+        "properties": {
+          "etat": {
+            "type": "keyword"
+          },
+          "texte": {
+            "type": "text"
+          },
+          "raisons_detection": {
+            "type": "object",
+            "enabled": false
+          },
+          "raisons_diagnostic": {
+            "type": "object",
+            "enabled": false
+          },
+          "hesitation": {
+            "type": "object",
+            "enabled": false
+          },
+          "fiche": {
+            "type": "object",
+            "enabled": false
+          }
+        }
+      },
+      "historique": {
+        "type": "object",
+        "enabled": false
+      }
+    }
+  }
+}

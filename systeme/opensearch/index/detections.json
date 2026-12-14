@@ -1,0 +1,41 @@
+{
+  "settings": {
+    "number_of_shards": 1,
+    "number_of_replicas": 0
+  },
+  "mappings": {
+    "properties": {
+      "detection_id": {
+        "type": "keyword"
+      },
+      "horodatage": {
+        "type": "date"
+      },
+      "block_id": {
+        "type": "keyword"
+      },
+      "session_numero": {
+        "type": "integer"
+      },
+      "source": {
+        "type": "keyword"
+      },
+      "couleur": {
+        "type": "keyword"
+      },
+      "evenement": {
+        "type": "keyword"
+      },
+      "score": {
+        "type": "float"
+      },
+      "seuil": {
+        "type": "float"
+      },
+      "details": {
+        "type": "object",
+        "enabled": false
+      }
+    }
+  }
+}

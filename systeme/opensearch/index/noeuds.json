@@ -1,0 +1,31 @@
+{
+  "settings": {
+    "number_of_shards": 1,
+    "number_of_replicas": 0
+  },
+  "mappings": {
+    "properties": {
+      "noeud_id": {
+        "type": "keyword"
+      },
+      "role": {
+        "type": "keyword"
+      },
+      "ip": {
+        "type": "keyword"
+      },
+      "dossier": {
+        "type": "keyword"
+      },
+      "etat": {
+        "type": "keyword"
+      },
+      "derniere_ligne_le": {
+        "type": "date"
+      },
+      "nb_lignes": {
+        "type": "long"
+      }
+    }
+  }
+}
