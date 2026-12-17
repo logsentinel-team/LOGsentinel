@@ -5,25 +5,41 @@
 services:
   opensearch:
     image: opensearchproject/opensearch:2.18.0
+    container_name: logsentinel-opensearch
     environment:
       - discovery.type=single-node
       - DISABLE_SECURITY_PLUGIN=true
       - DISABLE_INSTALL_DEMO_CONFIG=true
       - OPENSEARCH_JAVA_OPTS=${OPENSEARCH_JAVA_OPTS:--Xms512m -Xmx512m}
+    ulimits:
+      nofile:
+        soft: 65536
+        hard: 65536
+    mem_limit: 1536m
     ports:
       - "9200:9200"
     volumes:
       - opensearch-donnees:/usr/share/opensearch/data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -s http://localhost:9200/_cluster/health | grep -vq '\"status\":\"red\"'"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+    restart: unless-stopped
 
   dashboards:
     image: opensearchproject/opensearch-dashboards:2.18.0
+    container_name: logsentinel-dashboards
     environment:
       - OPENSEARCH_HOSTS=["http://opensearch:9200"]
       - DISABLE_SECURITY_DASHBOARDS_PLUGIN=true
+    mem_limit: 768m
     ports:
       - "5601:5601"
     depends_on:
-      - opensearch
+      opensearch:
+        condition: service_healthy
+    restart: unless-stopped
 
   simulateur:
     profiles: ["systeme"]
