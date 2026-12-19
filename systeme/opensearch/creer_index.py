@@ -3,6 +3,7 @@
 # Option --refaire : supprime puis recrée les index (efface les données).
 import json
 import sys
+import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
@@ -12,8 +13,23 @@ from systeme.commun.config import CONFIG, index
 DOSSIER = Path(__file__).resolve().parent / "index"
 
 
+def attendre(client, essais=30, pause=2):
+    """Attend qu'OpenSearch réponde et que le cluster ne soit pas rouge."""
+    for i in range(1, essais + 1):
+        try:
+            sante = client.cluster.health()
+            if sante["status"] != "red":
+                return
+        except Exception:
+            pass
+        print(f"OpenSearch pas encore prêt, essai {i}/{essais}")
+        time.sleep(pause)
+    sys.exit("OpenSearch ne répond pas : vérifier docker compose ps")
+
+
 def main():
     client = OpenSearch(CONFIG["OPENSEARCH_URL"])
+    attendre(client)
     refaire = "--refaire" in sys.argv
     for fichier in sorted(DOSSIER.glob("*.json")):
         nom = index(fichier.stem)
