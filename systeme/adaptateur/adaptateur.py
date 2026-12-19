@@ -70,11 +70,13 @@ def lire_nouveau(dossier_logs, chemin_fichier, suivi, envoyer_au_coeur):
     return n
 
 
-def suivre(dossier_logs, envoyer_au_coeur, arret=None, pause=0.2, fichier_positions="defaut"):
+def suivre(dossier_logs, envoyer_au_coeur, arret=None, pause=0.2, fichier_positions="defaut", apres_passage=None):
     """Suit tous les dossiers de nœuds et appelle envoyer_au_coeur(ligne_brute, noeud_id, fichier) pour chaque ligne.
 
     arret : threading.Event pour arrêter proprement (sinon tourne jusqu'à Ctrl+C).
     fichier_positions : où retenir les positions ; None pour toujours repartir du début (tests).
+    apres_passage : fonction appelée après chaque tour, avant d'enregistrer les positions (INF-06 y indexe
+    les lignes du tour : si OpenSearch est absent, elle attend, et les positions n'avancent pas).
     """
     dossier_logs = Path(dossier_logs)
     dossier_logs.mkdir(parents=True, exist_ok=True)
@@ -101,6 +103,8 @@ def suivre(dossier_logs, envoyer_au_coeur, arret=None, pause=0.2, fichier_positi
             # Fichier supprimé (nœud retiré ou simulateur remis à zéro) : s'il revient, on le relira du début
             print(f"Fichier disparu : {nom}")
             del suivis[nom]
+        if apres_passage:
+            apres_passage()
         if time.time() - derniere_sauvegarde >= 1:
             enregistrer_positions(fichier_positions, suivis)
             derniere_sauvegarde = time.time()
