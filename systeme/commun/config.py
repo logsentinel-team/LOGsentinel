@@ -13,6 +13,8 @@ DEFAUTS = {
     "PORT_API": "8000",
     "PORT_SIMULATEUR": "8100",
     "PORT_COLLECTEUR": "8200",
+    "URL_COLLECTEUR": "http://localhost:8200",
+    "URL_SIMULATEUR": "http://localhost:8100",
     "X_SESSION_S": "60",
     "TRACE_SILENCE_S": "10",
     "TRACE_ESSAIS": "10",

@@ -1,6 +1,21 @@
 # LOGsentinel : tout le projet en une commande (tâche INF).
-# Pour l'instant : docker compose up -d opensearch dashboards
-# Plus tard, quand les Dockerfile existent : docker compose --profile systeme up -d
+#   docker compose up -d --build        lance tout ce qui est prêt
+#   docker compose --profile a_venir up -d   ajoute le simulateur et l'interface quand SIM et UI sont prêts
+#   docker compose down                 arrête tout (les données restent) ; down -v efface aussi OpenSearch
+
+# Réglages communs aux services Python : une seule image, le code du dépôt monté dans /app
+x-python: &python
+  image: logsentinel-python
+  build:
+    context: ./systeme
+  env_file: .env
+  environment:
+    - OPENSEARCH_URL=http://opensearch:9200
+    - URL_COLLECTEUR=http://collecteur:8200
+    - URL_SIMULATEUR=http://simulateur:8100
+  volumes:
+    - .:/app
+  restart: unless-stopped
 
 services:
   opensearch:
@@ -43,58 +58,71 @@ services:
         condition: service_healthy
     restart: unless-stopped
 
-  simulateur:
-    profiles: ["systeme"]
-    build: ./systeme/simulateur
-    env_file: .env
-    ports:
-      - "8100:8100"
-    volumes:
-      - ./data:/app/data:ro
-      - ./systeme/donnees_simulees:/app/systeme/donnees_simulees
+  # Crée les 7 index au démarrage (ne touche pas à ceux qui existent), puis s'arrête
+  init-index:
+    <<: *python
+    container_name: logsentinel-init-index
+    command: python systeme/opensearch/creer_index.py
+    restart: "no"
+    depends_on:
+      opensearch:
+        condition: service_healthy
 
-  adaptateur:
-    profiles: ["systeme"]
-    build: ./systeme/adaptateur
-    env_file: .env
-    environment:
-      - OPENSEARCH_URL=http://opensearch:9200
+  collecteur:
+    <<: *python
+    container_name: logsentinel-collecteur
+    command: python systeme/adaptateur/collecteur.py
     ports:
       - "8200:8200"
-    volumes:
-      - ./systeme/donnees_simulees:/app/systeme/donnees_simulees:ro
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8200/sante')"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
     depends_on:
-      - opensearch
+      init-index:
+        condition: service_completed_successfully
 
+  # Le cœur lance aussi l'adaptateur (INF-04 à INF-06) dans un fil : il lit systeme/donnees_simulees/logs/
   coeur:
-    profiles: ["systeme"]
-    build: ./systeme/coeur
-    env_file: .env
-    environment:
-      - OPENSEARCH_URL=http://opensearch:9200
-    volumes:
-      - ./systeme/modeles:/app/systeme/modeles:ro
+    <<: *python
+    container_name: logsentinel-coeur
+    command: python systeme/coeur/main.py
     depends_on:
-      - opensearch
+      init-index:
+        condition: service_completed_successfully
 
   api:
-    profiles: ["systeme"]
-    build: ./systeme/api
-    env_file: .env
-    environment:
-      - OPENSEARCH_URL=http://opensearch:9200
+    <<: *python
+    container_name: logsentinel-api
+    command: uvicorn systeme.api.main:app --host 0.0.0.0 --port 8000
     ports:
       - "8000:8000"
     depends_on:
-      - opensearch
+      init-index:
+        condition: service_completed_successfully
+
+  # Pas encore prêts : à passer dans le lancement normal (retirer « profiles ») quand SIM-08 et UI-04 sont faits
+  simulateur:
+    <<: *python
+    profiles: ["a_venir"]
+    container_name: logsentinel-simulateur
+    command: python systeme/simulateur/controle.py
+    ports:
+      - "8100:8100"
+    depends_on:
+      collecteur:
+        condition: service_healthy
 
   interface:
-    profiles: ["systeme"]
+    profiles: ["a_venir"]
+    container_name: logsentinel-interface
     build: ./systeme/interface
     ports:
       - "5173:5173"
     depends_on:
       - api
+    restart: unless-stopped
 
 volumes:
   opensearch-donnees:

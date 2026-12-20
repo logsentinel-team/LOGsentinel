@@ -1,0 +1,4 @@
+# Le contexte de construction de l'image n'a besoin que de requirements.txt (le code est monté, pas copié).
+# Sans ce fichier, Docker enverrait tout systeme/ à chaque construction, y compris donnees_simulees/.
+*
+!requirements.txt
