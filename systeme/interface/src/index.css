@@ -1,0 +1,57 @@
+@import "tailwindcss";
+
+/* Fondations de la maquette Figma (page Fondations) : palette Marine, Inter, rayons et ombres */
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+  --color-page: #f5f7fa;
+  --color-carte: #ffffff;
+  --color-discret: #f1f5f9;
+  --color-bordure: #e2e8f0;
+  --color-texte: #0f172a;
+  --color-texte-2: #475569;
+  --color-texte-3: #94a3b8;
+
+  --color-accent: #2563c9;
+  --color-accent-fonce: #1d4fa3;
+  --color-accent-doux: #e8f0fc;
+
+  --color-barre: #1b2f4b;
+  --color-barre-survol: #2a4163;
+  --color-barre-discret: #a8b3c4;
+
+  --color-alerte: #dc2626;
+  --color-alerte-fond: #fef2f2;
+  --color-alerte-texte: #991b1b;
+  --color-suspect: #d97706;
+  --color-suspect-fond: #fffbeb;
+  --color-suspect-texte: #92400e;
+  --color-actif: #16a34a;
+  --color-actif-fond: #f0fdf4;
+  --color-actif-texte: #166534;
+  --color-neutre: #94a3b8;
+  --color-neutre-fond: #f1f5f9;
+  --color-neutre-texte: #475569;
+  --color-diagnostic: #7c3aed;
+  --color-diagnostic-fond: #f5f3ff;
+
+  --shadow-carte: 0 1px 3px rgb(15 23 41 / 0.06), 0 1px 2px rgb(15 23 41 / 0.04);
+  --shadow-fenetre: 0 12px 32px rgb(15 23 41 / 0.16), 0 2px 6px rgb(15 23 41 / 0.08);
+}
+
+html, body, #racine { height: 100%; }
+body {
+  margin: 0;
+  background: var(--color-page);
+  color: var(--color-texte);
+  font-family: var(--font-sans);
+  font-size: 14px;
+  line-height: 20px;
+  -webkit-font-smoothing: antialiased;
+}
+
+@keyframes apparition { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+.apparition { animation: apparition 180ms ease-out; }
+@keyframes clignote { 0%, 100% { opacity: 1; } 50% { opacity: 0.35; } }
+.clignote { animation: clignote 1.6s ease-in-out infinite; }

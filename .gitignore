@@ -28,3 +28,4 @@ __pycache__/
 systeme/donnees_simulees/
 node_modules/
 systeme/interface/dist/
+*.tsbuildinfo

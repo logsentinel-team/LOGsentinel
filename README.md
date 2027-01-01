@@ -43,13 +43,14 @@ La première construction prend 5 à 15 minutes ; les suivantes sont immédiates
 | http://localhost:5601 | OpenSearch Dashboards (pour explorer les index `logsentinel-*`) |
 | http://localhost:8200/docs | collecteur de spans |
 | http://localhost:8000/docs | API |
+| http://localhost:5173 | interface LogSentinel |
 
 - Vérifier que tout marche : `python systeme/verifier_lancement.py`
 - Après une modification du code : `docker compose restart <service>` (pas besoin de reconstruire, le code est monté)
 - Voir ce que fait un service : `docker compose logs -f <service>`
 - Arrêter : `docker compose down` (les données restent) ; `docker compose down -v` efface aussi OpenSearch
 
-Le simulateur et l'interface s'ajoutent avec `docker compose --profile a_venir up -d` quand ils sont prêts.
+Le simulateur s'ajoute avec `docker compose --profile a_venir up -d` quand il est prêt.
 Détails et travail sur un module en dehors de Docker : [`systeme/README.md`](systeme/README.md).
 
 ## Organisation du dépôt

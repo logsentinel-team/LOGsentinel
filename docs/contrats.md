@@ -256,6 +256,8 @@ L'heure du cluster est accélérée par le simulateur : l'API ne la compare jama
 
 WebSocket `ws://localhost:8000/ws` : messages `{"type": ..., "donnees": ...}` avec `type` parmi `detection`, `alerte` (alerte créée ou mise à jour, objet complet), `lignes` (les dernières lignes arrivées, 50 au plus par envoi, les plus récentes en premier, comme `GET /logs`), `noeuds` (comme `GET /noeuds`, toutes les 2 s), `stats` (comme `GET /stats`, toutes les 2 s). L'API regarde OpenSearch chaque seconde tant qu'un navigateur est connecté ; à la connexion, l'historique n'est pas renvoyé : l'interface le lit par les routes REST.
 
+Écrans de l'interface (port 5173, l'interface appelle l'API sous `/api/...`) : `/` tableau de bord, `/flux` lignes en direct, `/noeuds` nœuds du cluster, `/alertes` liste, `/alertes/{id}` détail d'une alerte, `/demo` démo et contrôle, `/sante` santé du système, `/modeles` modèles et résultats. Chaque écran n'utilise que les routes ci-dessus et les champs des parties 3 à 7.
+
 Le simulateur expose les mêmes routes `/demo/...` sur le port 8100 ; l'API les relaie. L'API vérifie les valeurs avant de relayer (vitesse positive, 1 à 20 DataNodes, type de panne parmi les 11, 1 à 50 blocs) et répond 503 « Simulateur injoignable » si le simulateur ne répond pas.
 
 ## 11. Modèles et fichiers de référence
@@ -283,3 +285,4 @@ Le simulateur expose les mêmes routes `/demo/...` sur le port 8100 ; l'API les 
 - 1er janvier 2027 : routes de l'API complétées pour l'interface (UI-01) : `GET /logs`, `GET /modeles`, champs de `/stats`, `/noeuds` et `/sante` ; `statut` multiple dans `GET /alertes`.
 - 1er janvier 2027 : message `lignes` dans le WebSocket (UI-02).
 - 1er janvier 2027 : route `GET /demo/etat` (le simulateur la fournit) et vérification des valeurs par l'API (UI-03).
+- 1er janvier 2027 : écrans et adresses de l'interface (UI-04) ; l'interface est servie par nginx dans Docker, port 5173.
