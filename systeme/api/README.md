@@ -1,11 +1,17 @@
 # API FastAPI (tâche UI)
 
-Routes et messages WebSocket : `docs/contrats.md`, partie 10. Port 8000.
+Routes et messages WebSocket : `docs/contrats.md`, partie 10. Port 8000, documentation interactive sur `/docs`.
 
-| Sous-tâches | Rôle |
-|---|---|
-| UI-01 | routes `/alertes`, `/noeuds`, `/stats`, `/sante` |
-| UI-02 | WebSocket `/ws` |
-| UI-03 | relais des routes `/demo/...` vers le simulateur (port 8100) |
+| Fichier | Sous-tâches | Rôle |
+|---|---|---|
+| `main.py` | UI-01 à UI-03 | routes de l'API |
+| `depot.py` | UI-01 | toutes les requêtes vers OpenSearch |
+| `modeles.py` | UI-01 | fiche des modèles figés, lue dans les fichiers de résultats du dépôt |
+| `tests/` | UI-01 à UI-03 | tests avec un faux OpenSearch en mémoire, rempli par `outils/donnees_demo.py` |
 
-Lancer : `uvicorn systeme.api.main:app --reload --port 8000` depuis la racine du dépôt.
+Lancer : `uvicorn systeme.api.main:app --reload --port 8000` depuis la racine du dépôt (ou `docker compose up -d api`).
+
+Tester : `python -m pytest systeme/api/tests` depuis la racine du dépôt (pas besoin d'OpenSearch).
+
+Pour voir l'interface avec des données avant que le simulateur et le cœur soient finis :
+`python outils/donnees_demo.py` écrit des données au format du contrat, `python outils/donnees_demo.py --effacer` les retire.
