@@ -253,7 +253,7 @@ Une détection sur une ligne : `{"source": "regle_jamais_vu", "couleur": "rouge"
 
 L'heure du cluster est accélérée par le simulateur : l'API ne la compare jamais à l'heure de la machine. Les débits en direct utilisent `ingere_le`.
 
-WebSocket `ws://localhost:8000/ws` : messages `{"type": ..., "donnees": ...}` avec `type` parmi `detection`, `alerte` (alerte créée ou mise à jour, objet complet), `noeuds` (état de tous les nœuds, toutes les 2 s), `stats` (toutes les 2 s).
+WebSocket `ws://localhost:8000/ws` : messages `{"type": ..., "donnees": ...}` avec `type` parmi `detection`, `alerte` (alerte créée ou mise à jour, objet complet), `lignes` (les dernières lignes arrivées, 50 au plus par envoi, les plus récentes en premier, comme `GET /logs`), `noeuds` (comme `GET /noeuds`, toutes les 2 s), `stats` (comme `GET /stats`, toutes les 2 s). L'API regarde OpenSearch chaque seconde tant qu'un navigateur est connecté ; à la connexion, l'historique n'est pas renvoyé : l'interface le lit par les routes REST.
 
 Le simulateur expose les mêmes routes `/demo/...` sur le port 8100 ; l'API les relaie.
 
@@ -280,3 +280,4 @@ Le simulateur expose les mêmes routes `/demo/...` sur le port 8100 ; l'API les 
 
 - 9 décembre 2026 : première version.
 - 1er janvier 2027 : routes de l'API complétées pour l'interface (UI-01) : `GET /logs`, `GET /modeles`, champs de `/stats`, `/noeuds` et `/sante` ; `statut` multiple dans `GET /alertes`.
+- 1er janvier 2027 : message `lignes` dans le WebSocket (UI-02).

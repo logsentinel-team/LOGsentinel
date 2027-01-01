@@ -5,6 +5,7 @@ Routes et messages WebSocket : `docs/contrats.md`, partie 10. Port 8000, documen
 | Fichier | Sous-tâches | Rôle |
 |---|---|---|
 | `main.py` | UI-01 à UI-03 | routes de l'API |
+| `direct.py` | UI-02 | WebSocket `/ws` : envoie ce qui change dans OpenSearch, chaque seconde |
 | `depot.py` | UI-01 | toutes les requêtes vers OpenSearch |
 | `modeles.py` | UI-01 | fiche des modèles figés, lue dans les fichiers de résultats du dépôt |
 | `tests/` | UI-01 à UI-03 | tests avec un faux OpenSearch en mémoire, rempli par `outils/donnees_demo.py` |
