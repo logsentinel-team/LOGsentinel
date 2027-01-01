@@ -286,3 +286,4 @@ Le simulateur expose les mêmes routes `/demo/...` sur le port 8100 ; l'API les 
 - 1er janvier 2027 : message `lignes` dans le WebSocket (UI-02).
 - 1er janvier 2027 : route `GET /demo/etat` (le simulateur la fournit) et vérification des valeurs par l'API (UI-03).
 - 1er janvier 2027 : écrans et adresses de l'interface (UI-04) ; l'interface est servie par nginx dans Docker, port 5173.
+- 1er janvier 2027 : écran Démo (UI-07) limité aux commandes de la partie 10 ; la part de blocs anormaux et le choix du nœud cible de la maquette sont retirés, le simulateur ne les reçoit pas.
