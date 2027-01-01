@@ -93,6 +93,24 @@ async def test_diagnostic_ecrit_dans_alerte():
     assert r.diagnostic.deuxieme_choix == "panne_reseau"
 
 
+async def test_texte_final_est_persiste_apres_diagnostic():
+    diag = FauxDiagnostiqueur(resultat={
+        "type": "Proc_killDN",
+        "confiance": 0.92,
+        "deuxieme_choix": "Sys_deadDN",
+    })
+    c, a = monter(diag)
+    assert a.explication == "explication en attente"
+
+    c.lancer_enrichissement(a)
+    await c._taches[a.alert_id]
+
+    r = c.stockage.lire(a.alert_id)
+    assert "Panne diagnostiquée : Proc_killDN" in r.explication
+    assert "Fiche Proc_killDN" in r.explication
+    assert "Pourquoi le bloc a été signalé" in r.explication
+
+
 async def test_erreur_modele():
     c, a = monter(FauxDiagnostiqueur(erreur=RuntimeError("boom")))
     c.lancer_enrichissement(a)

@@ -29,6 +29,8 @@ class Diagnostic(BaseModel):
     type: str
     confiance: float
     deuxieme_choix: Optional[str] = None
+    hesitant: bool = False
+    raisons: list[str] = Field(default_factory=list)   # phrases SHAP
 
 
 class Alerte(BaseModel):

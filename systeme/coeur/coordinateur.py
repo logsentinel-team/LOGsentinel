@@ -5,6 +5,7 @@ from commun.config import CONFIG
 from commun.schemas import Alerte, Detection, Diagnostic, EntreeHistorique
 from commun import statuts
 from coeur.recherche_trace import chercher_trace, COMPLETE
+from coeur.textes import actualiser_explication
 
 log = logging.getLogger(__name__)
 SEUIL_CONFIANCE_DEFAUT = float(CONFIG["SEUIL_CONFIANCE"])
@@ -61,6 +62,7 @@ class Coordinateur:
                 alerte.trace_id = det.trace_id
             log.info("Alerte mise à jour : %s", alert_id)
 
+        actualiser_explication(alerte)
         self.stockage.ecrire(alerte)
         return alerte
 
@@ -115,6 +117,7 @@ class Coordinateur:
         alerte.statut = statut
         if diagnostic is not None:
             alerte.diagnostic = diagnostic
+        actualiser_explication(alerte)
         self.stockage.ecrire(alerte)
 
 
