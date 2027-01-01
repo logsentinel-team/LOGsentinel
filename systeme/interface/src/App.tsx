@@ -12,6 +12,9 @@ const Alertes = lazy(() => import("@/pages/Alertes"));
 const DetailAlerte = lazy(() => import("@/pages/DetailAlerte"));
 const FluxDirect = lazy(() => import("@/pages/FluxDirect"));
 const Noeuds = lazy(() => import("@/pages/Noeuds"));
+const Sante = lazy(() => import("@/pages/Sante"));
+const Modeles = lazy(() => import("@/pages/Modeles"));
+const Demo = lazy(() => import("@/pages/Demo"));
 
 function PageIntrouvable() {
   return (
@@ -59,6 +62,9 @@ export default function App() {
                 <Route path="/alertes/:id" element={<DetailAlerte />} />
                 <Route path="/flux" element={<FluxDirect />} />
                 <Route path="/noeuds" element={<Noeuds />} />
+                <Route path="/sante" element={<Sante />} />
+                <Route path="/modeles" element={<Modeles />} />
+                <Route path="/demo" element={<Demo />} />
                 <Route path="*" element={<PageIntrouvable />} />
               </Routes>
             </Suspense>
