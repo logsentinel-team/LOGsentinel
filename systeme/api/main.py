@@ -4,25 +4,35 @@ Lancement, depuis la racine du dépôt :  uvicorn systeme.api.main:app --reload 
 """
 import asyncio
 import sys
+from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Optional
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 import httpx
-from fastapi import FastAPI, HTTPException, Query
+from fastapi import FastAPI, HTTPException, Query, WebSocket
 from fastapi.middleware.cors import CORSMiddleware
 from opensearchpy import OpenSearch
 from pydantic import BaseModel
 
 from systeme.api.depot import Depot, lire_date, maintenant
+from systeme.api.direct import Direct
 from systeme.api.modeles import fiche_modeles, fichiers_modeles
 from systeme.commun.config import CONFIG
 from systeme.commun.formats import STATUTS_ALERTE
 
 depot = Depot(OpenSearch(CONFIG["OPENSEARCH_URL"]))
+direct = Direct(depot)
 
 
-app = FastAPI(title="LOGsentinel")
+@asynccontextmanager
+async def cycle_de_vie(_app):
+    tache = asyncio.create_task(direct.boucle())
+    yield
+    tache.cancel()
+
+
+app = FastAPI(title="LOGsentinel", lifespan=cycle_de_vie)
 app.add_middleware(CORSMiddleware, allow_origins=["*"], allow_methods=["*"], allow_headers=["*"])
 
 
@@ -55,7 +65,9 @@ async def changer_statut(alerte_id: str, changement: ChangementStatut):
     if changement.statut not in STATUTS_ALERTE:
         raise HTTPException(status_code=422, detail=f"Statut attendu parmi {', '.join(STATUTS_ALERTE)}")
     _alerte_ou_404(alerte_id)
-    return depot.changer_statut(alerte_id, changement.statut)
+    alerte = depot.changer_statut(alerte_id, changement.statut)
+    await direct.diffuser("alerte", alerte)
+    return alerte
 
 
 @app.get("/alertes/{alerte_id}/logs")
@@ -115,6 +127,7 @@ async def sante():
         "adaptateur": {"derniere_ligne_le": None, "il_y_a_s": None},
         "chemin": None,
         "modeles": fichiers_modeles(),
+        "clients_direct": len(direct.clients),
     }
     if statut:
         derniere = await asyncio.to_thread(depot.derniere_ligne)
@@ -123,3 +136,9 @@ async def sante():
                                       "il_y_a_s": round((maintenant() - lire_date(derniere["ingere_le"])).total_seconds(), 1)}
         resultat["chemin"] = await asyncio.to_thread(depot.chemin_donnees)
     return resultat
+
+
+# --- UI-02 : direct ---
+@app.websocket("/ws")
+async def ws(websocket: WebSocket):
+    await direct.accueillir(websocket)
