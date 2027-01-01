@@ -1,4 +1,4 @@
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 
 from coeur.recherche_trace import (
     chercher_trace, trace_complete, COMPLETE, INCOMPLETE, INTROUVABLE, SANS_TRACE,
@@ -8,7 +8,9 @@ from commun.schemas import Span
 
 def span(i, parent=None, fin=None, recu=None):
     return Span(trace_id="t1", span_id=f"s{i}", parent_id=parent,
-                fin=fin, recu_a=recu or datetime.now())
+                operation="test", role="namenode", agent="Namenode", machine="namenode",
+                debut=datetime.now(timezone.utc), fin=fin,
+                ingere_le=recu or datetime.now(timezone.utc))
 
 
 class SourceFixe:
@@ -37,11 +39,11 @@ class SourceCassee:
 
 
 def test_racine_terminee_est_complete():
-    assert trace_complete([span(1, fin=datetime.now())])
+    assert trace_complete([span(1, fin=datetime.now(timezone.utc))])
 
 
 def test_silence_de_10s_est_complete():
-    vieux = datetime.now() - timedelta(seconds=11)
+    vieux = datetime.now(timezone.utc) - timedelta(seconds=11)
     assert trace_complete([span(1, recu=vieux)], silence_s=10)
 
 
@@ -55,13 +57,13 @@ async def test_sans_trace_id():
 
 
 async def test_trace_complete_au_premier_essai():
-    src = SourceFixe([span(1, fin=datetime.now())])
+    src = SourceFixe([span(1, fin=datetime.now(timezone.utc))])
     statut, _ = await chercher_trace("t1", src, essais=3, delai_s=0)
     assert statut == COMPLETE and src.appels == 1
 
 
 async def test_trace_arrive_au_3e_essai():
-    src = SourceTardive([span(1, fin=datetime.now())])
+    src = SourceTardive([span(1, fin=datetime.now(timezone.utc))])
     statut, _ = await chercher_trace("t1", src, essais=5, delai_s=0)
     assert statut == COMPLETE and src.appels == 3
 

@@ -4,7 +4,8 @@ class FauxDiagnostiqueur:
     def __init__(self, resultat=None, erreur=None):
         self.resultat = resultat or {
             "type": "panne_datanode", "confiance": 0.92,
-            "deuxieme_choix": "panne_reseau",
+            "second_type": "panne_reseau",
+            "second_confiance": 0.07,
         }
         self.erreur = erreur
         self.appels = 0

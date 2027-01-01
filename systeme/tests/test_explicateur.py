@@ -1,57 +1,30 @@
-from datetime import datetime
+from datetime import datetime, timezone
 
 from commun.schemas import Alerte, EntreeHistorique
-from coeur.explicateur import (
-    ecarts_aux_medianes, evenements_jamais_vus, expliquer_detection,
-)
-
-REFS = {"medianes": {"E1": 2, "E5": 1, "E7": 0}}
+from coeur.explicateur import expliquer_detection
 
 
-def entree(i, couche=1, couleur="rouge", raison="", evts=None, score=0.9):
-    return EntreeHistorique(detection_id=f"d-{i}", couche=couche, couleur=couleur,
-                            score=score, horodatage=datetime.now(),
-                            raison=raison, evenements=evts or [])
+def entree(i, source="regle_jamais_vu", couleur="rouge", resume="E7 jamais vu en normal"):
+    return EntreeHistorique(detection_id=f"d-{i}", source=source, couleur=couleur,
+                            horodatage=datetime.now(timezone.utc), resume=resume)
 
 
 def alerte(*entrees):
-    return Alerte(alert_id="a-b", block_id="b", couleur="rouge",
-                  dernier_score=0.9, historique=list(entrees))
+    return Alerte(alerte_id="b", block_id="b", cree_le=datetime.now(timezone.utc),
+                  mis_a_jour_le=datetime.now(timezone.utc), couleur="rouge",
+                  historique=list(entrees))
 
 
-def test_jamais_vus():
-    a = alerte(entree(1, raison="evenement_jamais_vu", evts=["E7", "E12"]),
-               entree(2, raison="evenement_jamais_vu", evts=["E7"]))
-    assert evenements_jamais_vus(a) == ["E7", "E12"]
+def test_raisons_de_detection_sont_structurees():
+    raisons = expliquer_detection(alerte(entree(1), entree(2, "ocsvm", resume="Session 3 anormale")))
+    assert raisons[0] == {"type": "jamais_vu", "evenement": "E7", "valeur": 1, "habituel": 0}
+    assert raisons[1]["type"] == "ocsvm"
 
 
-def test_ecarts_top_et_tri():
-    r = ecarts_aux_medianes({"E1": 2, "E5": 9, "E7": 3}, {"E1": 2, "E5": 1, "E7": 0}, top=2)
-    assert [e["evenement"] for e in r] == ["E5", "E7"]   # E1 sans écart : exclu
+def test_raison_regle_maximum_extrait_valeur_et_habituel():
+    raison = expliquer_detection(alerte(entree(1, "regle_maximum", resume="E5 dépasse le maximum normal (13/12)")))[0]
+    assert raison == {"type": "maximum", "evenement": "E5", "valeur": 13.0, "habituel": 12.0}
 
 
-def test_explication_sans_trace_ni_compteurs():
-    a = alerte(entree(1, raison="evenement_jamais_vu", evts=["E7"]),
-               entree(2, couche=2, score=0.12))
-    t = expliquer_detection(a)
-    assert "E7" in t and "One-Class SVM" in t
-
-
-def test_explication_avec_ecarts():
-    a = alerte(entree(1, raison="evenement_jamais_vu", evts=["E7"]))
-    t = expliquer_detection(a, compteurs={"E5": 9}, references=REFS)
-    assert "E5" in t and "au-dessus" in t
-
-
-def test_deeplog_orange():
-    a = alerte(entree(1, couleur="orange", score=0.4))
-    assert "DeepLog" in expliquer_detection(a)
-
-
-def test_aucun_detail_ne_plante():
-    assert "pas de détail" in expliquer_detection(alerte())
-
-
-def test_references_absentes_ou_vides():
-    a = alerte(entree(1, raison="evenement_jamais_vu", evts=["E7"]))
-    assert "E7" in expliquer_detection(a, compteurs={"E5": 9}, references=None)
+def test_raisons_detection_vide_sans_historique():
+    assert expliquer_detection(alerte()) == []

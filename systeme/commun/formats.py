@@ -46,6 +46,7 @@ class Span(Format):
     duree_ms: Optional[float]
     erreur: Optional[str]
     titre_trace: Optional[str] = None
+    ingere_le: Optional[str] = None
 
 
 @dataclass

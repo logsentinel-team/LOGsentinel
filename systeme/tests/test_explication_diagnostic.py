@@ -61,7 +61,7 @@ def test_les_90_caracteristiques_ont_une_description():
 # ---------------- Hésitation ----------------
 def test_hesitation_detectee():
     r = detecter_hesitation([0.45, 0.40, 0.15], ["a", "b", "c"], seuil=0.15)
-    assert r["hesitant"] and r["deuxieme_choix"] == "b"
+    assert r["hesitant"] and r["second_type"] == "b"
 
 
 def test_pas_d_hesitation():
@@ -74,7 +74,7 @@ def test_trois_raisons_triees(petit_modele):
     m, X = petit_modele
     raisons = raisons_principales(m, X.iloc[[0]])
     assert len(raisons) == 3
-    impacts = [abs(r["impact"]) for r in raisons]
+    impacts = [abs(r["contribution"]) for r in raisons]
     assert impacts == sorted(impacts, reverse=True)
     assert all(r["phrase"] for r in raisons)
 
@@ -82,9 +82,9 @@ def test_trois_raisons_triees(petit_modele):
 def test_expliquer_diagnostic_complet(petit_modele):
     m, X = petit_modele
     r = expliquer_diagnostic(m, X.iloc[[3]])
-    assert {"premier_choix", "confiance", "deuxieme_choix",
-            "hesitant", "raisons"} <= set(r)
-    assert 0 <= r["confiance"] <= 1 and len(r["raisons"]) == 3
+    assert {"premier_choix", "confiance", "second_type", "second_confiance",
+            "hesitant", "raisons_diagnostic", "hesitation"} <= set(r)
+    assert 0 <= r["confiance"] <= 1 and len(r["raisons_diagnostic"]) == 3
 
 
 # ---------------- Vrai modèle ----------------
@@ -95,7 +95,7 @@ def test_vrai_modele_sur_10_traces():
     for i in range(10):
         r = expliquer_trace(p, t.iloc[[i]])
         assert r["premier_choix"] in p["pannes"]
-        assert r["deuxieme_choix"] in p["pannes"]
-        assert len(r["raisons"]) == 3
+        assert r["second_type"] in p["pannes"]
+        assert len(r["raisons_diagnostic"]) == 3
         assert 0 <= r["confiance"] <= 1
-        assert all(x["phrase"] for x in r["raisons"])
+        assert all(x["phrase"] for x in r["raisons_diagnostic"])

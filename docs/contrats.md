@@ -187,8 +187,8 @@ Une alerte par bloc, dans l'index `alertes`, avec `alerte_id` égal au `block_id
     "fiche": {"sens": "Un processus DataNode a été arrêté brutalement.", "verifier": "Le service DataNode tourne-t-il encore ?"}
   },
   "historique": [
-    {"horodatage": "2026-12-09T14:30:04Z", "source": "regle_jamais_vu", "couleur": "rouge", "resume": "E7 jamais vu en normal"},
-    {"horodatage": "2026-12-09T14:31:10Z", "source": "ocsvm", "couleur": "rouge", "resume": "session 3 anormale"}
+    {"detection_id": "a3f9c2", "horodatage": "2026-12-09T14:30:04Z", "source": "regle_jamais_vu", "couleur": "rouge", "resume": "E7 jamais vu en normal"},
+    {"detection_id": "b4e8d1", "horodatage": "2026-12-09T14:31:10Z", "source": "ocsvm", "couleur": "rouge", "resume": "session 3 anormale"}
   ]
 }
 ```
@@ -287,3 +287,5 @@ Le simulateur expose les mêmes routes `/demo/...` sur le port 8100 ; l'API les 
 - 1er janvier 2027 : route `GET /demo/etat` (le simulateur la fournit) et vérification des valeurs par l'API (UI-03).
 - 1er janvier 2027 : écrans et adresses de l'interface (UI-04) ; l'interface est servie par nginx dans Docker, port 5173.
 - 1er janvier 2027 : écran Démo (UI-07) limité aux commandes de la partie 10 ; la part de blocs anormaux et le choix du nœud cible de la maquette sont retirés, le simulateur ne les reçoit pas.
+- Chaque entrée historique conserve detection_id pour ignorer une détection déjà traitée (idempotence).
+- 1er janvier 2027 : ALE ajoute detection_id aux entrées d’historique afin de garantir l’idempotence.

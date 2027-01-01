@@ -6,14 +6,13 @@ Références : systeme/modeles/references_explication.json, fiches.json, et SHAP
 """Explicateur : ALE05 (détection), puis ALE06 (diagnostic) et ALE07 (texte final)."""
 import json
 import logging
+import re
 from typing import Optional
 
 from commun.config import chemin
 from commun.schemas import Alerte
 
 import numpy as np
-from coeur.phrases_diagnostic import phrase_pour
-
 from coeur.phrases_diagnostic import phrase_raison
 
 log = logging.getLogger(__name__)
@@ -42,8 +41,10 @@ def evenements_jamais_vus(alerte: Alerte) -> list[str]:
     """Événements signalés comme jamais vus en normal (couche 1, règles)."""
     vus = set()
     for h in alerte.historique:
-        if h.raison == RAISON_JAMAIS_VU:
-            vus.update(h.evenements)
+        if h.source == "regle_jamais_vu":
+            evenement = h.resume.split()[0] if h.resume else ""
+            if evenement.startswith("E"):
+                vus.add(evenement)
     return sorted(vus, key=lambda e: int(e[1:]) if e[1:].isdigit() else 0)
 
 
@@ -62,38 +63,25 @@ def ecarts_aux_medianes(compteurs: dict[str, int], medianes: dict[str, float],
 
 # ---------------- ALE05 ----------------
 def expliquer_detection(alerte: Alerte, compteurs: Optional[dict[str, int]] = None,
-                        references: Optional[dict] = None) -> str:
-    """Texte lisible expliquant pourquoi le bloc est signalé, sans aucune trace."""
-    phrases: list[str] = []
-
-    # Couche 1 : règles
-    jamais_vus = evenements_jamais_vus(alerte)
-    if jamais_vus:
-        phrases.append("Règles : événement(s) jamais observé(s) dans le trafic normal : "
-                       + ", ".join(jamais_vus) + ".")
-
-    # Couche 1 : DeepLog (indice orange)
-    if any(h.couche == 1 and h.couleur == "orange" for h in alerte.historique):
-        phrases.append("DeepLog : la suite d'événements du bloc s'écarte "
-                       "de ce qui est attendu (indice).")
-
-    # Couche 2 : One-Class SVM
-    scores2 = [h.score for h in alerte.historique if h.couche == 2]
-    if scores2:
-        phrases.append(f"One-Class SVM : la session du bloc est jugée anormale "
-                       f"(score {scores2[-1]:.2f}).")
-
-    # Écarts aux médianes
-    medianes = _extraire_medianes(references)
-    if compteurs and medianes:
-        for e in ecarts_aux_medianes(compteurs, medianes):
-            sens = "au-dessus" if e["ecart"] > 0 else "en dessous"
-            phrases.append(f"{e['evenement']} : {e['valeur']} occurrences, "
-                           f"{sens} de la médiane normale ({e['mediane']:g}).")
-
-    if not phrases:
-        return "Bloc signalé par le système de détection (pas de détail disponible)."
-    return "\n".join(phrases)
+                        references: Optional[dict] = None) -> list[dict]:
+    """Raisons de détection structurées selon le contrat ALE-05."""
+    raisons = []
+    for h in alerte.historique:
+        evt = (h.resume.split()[0] if h.resume and h.source != "ocsvm" else None)
+        typ = {"regle_jamais_vu": "jamais_vu", "regle_maximum": "maximum",
+               "deeplog": "deeplog", "ocsvm": "ocsvm"}.get(h.source, h.source)
+        valeur = None
+        if h.source == "regle_jamais_vu":
+            valeur, habituel = 1, 0
+        elif h.source == "regle_maximum":
+            valeurs = re.search(r"\(([-+\d.]+)/([-+\d.]+)\)", h.resume)
+            valeur = float(valeurs.group(1)) if valeurs else None
+            habituel = float(valeurs.group(2)) if valeurs else None
+        else:
+            habituel = None
+        raisons.append({"type": typ, "evenement": evt, "valeur": valeur,
+                        "habituel": habituel})
+    return raisons
 
 
 # ---------------- ALE06 ----------------
@@ -130,11 +118,9 @@ def raisons_principales(modele, X, explainer=None, top: int = 3) -> list[dict]:
         nom = X.columns[i]
         impact = float(shap_vals[i])
         raisons.append({
-            "caracteristique": nom,
+            "colonne": nom,
             "valeur": float(X.iloc[0, i]),
-            "impact": impact,
-            # impact > 0 : cette valeur pousse VERS la classe prédite
-            "pousse_vers_le_type": impact > 0,
+            "contribution": impact,
             "phrase": phrase_raison(nom, float(X.iloc[0, i]), impact > 0),
         })
     return raisons
@@ -147,7 +133,7 @@ def detecter_hesitation(probas, classes, seuil: float = 0.15) -> dict:
     p1, p2 = float(probas[ordre[0]]), float(probas[ordre[1]])
     return {
         "premier_choix": str(classes[ordre[0]]), "confiance": p1,
-        "deuxieme_choix": str(classes[ordre[1]]), "proba_deuxieme": p2,
+        "second_type": str(classes[ordre[1]]), "second_confiance": p2,
         "hesitant": (p1 - p2) < seuil,
     }
 
@@ -157,7 +143,9 @@ def expliquer_diagnostic(modele, X, seuil_hesitation: float = 0.15,
     """ALE06 : type, confiance, 3 raisons, hésitation. X = DataFrame d'une ligne."""
     probas = modele.predict_proba(X)[0]
     hes = detecter_hesitation(probas, modele.classes_, seuil_hesitation)
-    hes["raisons"] = raisons_principales(modele, X, explainer, top)
+    raisons = raisons_principales(modele, X, explainer, top)
+    hes["raisons_diagnostic"] = raisons
+    hes["hesitation"] = [r for r in raisons if r["contribution"] < 0]
     return hes
 
 # ---------------- Chargement du paquet XGBoost ----------------
@@ -186,5 +174,5 @@ def expliquer_trace(paquet: dict, X, seuil_hesitation: float = 0.15,
             return str(c)
 
     r["premier_choix"] = nom(r["premier_choix"])
-    r["deuxieme_choix"] = nom(r["deuxieme_choix"])
+    r["second_type"] = nom(r["second_type"])
     return r

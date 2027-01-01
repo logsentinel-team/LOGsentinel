@@ -1,6 +1,6 @@
 import asyncio
 import logging
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Optional, Protocol
 
 from commun.config import CONFIG
@@ -33,8 +33,8 @@ def trace_complete(spans: list[Span], maintenant: Optional[datetime] = None,
     racine = [s for s in spans if s.parent_id is None]
     if any(s.fin is not None for s in racine):
         return True
-    maintenant = maintenant or datetime.now()
-    dernier = max((s.recu_a for s in spans if s.recu_a), default=None)
+    maintenant = maintenant or datetime.now(timezone.utc)
+    dernier = max((s.ingere_le for s in spans if s.ingere_le), default=None)
     return dernier is not None and (maintenant - dernier).total_seconds() >= silence_s
 
 
