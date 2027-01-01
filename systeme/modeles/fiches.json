@@ -1,0 +1,46 @@
+{
+  "Data_corruptBlk": {
+    "sens": "Le contenu d'un bloc de données est corrompu.",
+    "verifier": "Comparer les sommes de contrôle et l'état des répliques du bloc."
+  },
+  "Data_corruptMeta": {
+    "sens": "Les métadonnées associées à un bloc sont corrompues.",
+    "verifier": "Contrôler la cohérence des métadonnées du bloc et les journaux du DataNode."
+  },
+  "Data_cutBlk": {
+    "sens": "Le fichier de données d'un bloc est tronqué.",
+    "verifier": "Comparer la taille du bloc aux répliques et vérifier les journaux HDFS."
+  },
+  "Data_cutMeta": {
+    "sens": "Les métadonnées associées à un bloc sont tronquées.",
+    "verifier": "Contrôler l'intégrité et la taille des fichiers de métadonnées du bloc."
+  },
+  "Data_lossBlk": {
+    "sens": "Le fichier contenant un bloc de données est manquant.",
+    "verifier": "Vérifier l'emplacement du bloc, ses répliques et l'état des DataNodes."
+  },
+  "Data_lossMeta": {
+    "sens": "Les métadonnées associées à un bloc sont manquantes.",
+    "verifier": "Vérifier les métadonnées du bloc et les journaux du NameNode et du DataNode."
+  },
+  "Net_disconnectDN": {
+    "sens": "Un DataNode a perdu sa connexion réseau.",
+    "verifier": "Vérifier la connectivité réseau entre le DataNode et le NameNode."
+  },
+  "Proc_killDN": {
+    "sens": "Le processus DataNode a été arrêté brutalement.",
+    "verifier": "Vérifier si le service DataNode tourne encore et consulter ses journaux d'arrêt."
+  },
+  "Proc_suspendDN": {
+    "sens": "Le processus DataNode a été suspendu.",
+    "verifier": "Vérifier l'état du processus DataNode et les journaux du système."
+  },
+  "Sys_deadDN": {
+    "sens": "La machine hébergeant le DataNode s'est arrêtée.",
+    "verifier": "Vérifier l'état de la machine, son redémarrage et la disponibilité du DataNode."
+  },
+  "Sys_panicDN": {
+    "sens": "La machine hébergeant le DataNode a subi une panique système.",
+    "verifier": "Consulter les journaux système et vérifier l'état de la machine et du DataNode."
+  }
+}
