@@ -19,7 +19,7 @@ from systeme.api.depot import Depot, lire_date, maintenant
 from systeme.api.direct import Direct
 from systeme.api.modeles import fiche_modeles, fichiers_modeles
 from systeme.commun.config import CONFIG
-from systeme.commun.formats import STATUTS_ALERTE
+from systeme.commun.formats import STATUTS_ALERTE, TYPES_PANNE
 
 depot = Depot(OpenSearch(CONFIG["OPENSEARCH_URL"]))
 direct = Direct(depot)
@@ -142,3 +142,77 @@ async def sante():
 @app.websocket("/ws")
 async def ws(websocket: WebSocket):
     await direct.accueillir(websocket)
+
+
+# --- UI-03 : relais vers le simulateur ---
+async def _relayer(methode, route, corps=None):
+    try:
+        async with httpx.AsyncClient(timeout=5) as client:
+            reponse = await client.request(methode, f"{CONFIG['URL_SIMULATEUR']}{route}", json=corps)
+    except httpx.HTTPError:
+        raise HTTPException(status_code=503, detail="Simulateur injoignable")
+    try:
+        donnees = reponse.json()
+    except ValueError:
+        donnees = {"detail": reponse.text}
+    if reponse.status_code >= 400:
+        raise HTTPException(status_code=reponse.status_code, detail=donnees.get("detail", donnees))
+    return donnees
+
+
+class Vitesse(BaseModel):
+    vitesse: float
+
+
+class NombreNoeuds(BaseModel):
+    nombre: int
+
+
+class Injection(BaseModel):
+    type_panne: str
+    nombre: int = 1
+
+
+class ArretNoeud(BaseModel):
+    noeud_id: str
+
+
+@app.get("/demo/etat")
+async def demo_etat():
+    return await _relayer("GET", "/demo/etat")
+
+
+@app.post("/demo/vitesse")
+async def demo_vitesse(corps: Vitesse):
+    if corps.vitesse <= 0:
+        raise HTTPException(status_code=422, detail="La vitesse doit être positive")
+    return await _relayer("POST", "/demo/vitesse", corps.model_dump())
+
+
+@app.post("/demo/noeuds")
+async def demo_noeuds(corps: NombreNoeuds):
+    if not 1 <= corps.nombre <= 20:
+        raise HTTPException(status_code=422, detail="Entre 1 et 20 DataNodes")
+    return await _relayer("POST", "/demo/noeuds", corps.model_dump())
+
+
+@app.post("/demo/injecter")
+async def demo_injecter(corps: Injection):
+    if corps.type_panne not in TYPES_PANNE:
+        raise HTTPException(status_code=422, detail=f"Type de panne attendu parmi {', '.join(TYPES_PANNE)}")
+    if not 1 <= corps.nombre <= 50:
+        raise HTTPException(status_code=422, detail="Entre 1 et 50 blocs")
+    return await _relayer("POST", "/demo/injecter", corps.model_dump())
+
+
+@app.post("/demo/arreter_noeud")
+async def demo_arreter(corps: ArretNoeud):
+    return await _relayer("POST", "/demo/arreter_noeud", corps.model_dump())
+
+
+# Route générique en dernier : FastAPI essaie les routes dans l'ordre de déclaration
+@app.post("/demo/{action}")
+async def demo_action(action: str):
+    if action not in ("demarrer", "pause", "reinitialiser"):
+        raise HTTPException(status_code=404, detail=f"Action inconnue : {action}")
+    return await _relayer("POST", f"/demo/{action}")

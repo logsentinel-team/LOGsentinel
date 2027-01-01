@@ -241,6 +241,7 @@ Le cœur est un seul programme Python (`systeme/coeur/main.py`) avec des files d
 | `GET /stats` | chiffres du tableau de bord (voir ci-dessous) |
 | `GET /sante` | état des composants : OpenSearch, collecteur, simulateur, dernière ligne reçue, nombre de documents à chaque étape, fichiers des modèles |
 | `GET /modeles` | les modèles figés et leurs scores sur test, lus dans `hdfs_v1/temps_reel/resultats/` et `hdfs_v3/modele_final/` |
+| `GET /demo/etat` | état du simulateur, relayé : `{"en_marche": true, "vitesse": 10, "nb_datanodes": 3, "heure_cluster": "2026-12-09T14:32:05Z"}` |
 | `POST /demo/demarrer`, `/demo/pause`, `/demo/reinitialiser` | contrôle, relayé au simulateur |
 | `POST /demo/vitesse` | `{"vitesse": 100}` |
 | `POST /demo/noeuds` | `{"nombre": 4}` |
@@ -255,7 +256,7 @@ L'heure du cluster est accélérée par le simulateur : l'API ne la compare jama
 
 WebSocket `ws://localhost:8000/ws` : messages `{"type": ..., "donnees": ...}` avec `type` parmi `detection`, `alerte` (alerte créée ou mise à jour, objet complet), `lignes` (les dernières lignes arrivées, 50 au plus par envoi, les plus récentes en premier, comme `GET /logs`), `noeuds` (comme `GET /noeuds`, toutes les 2 s), `stats` (comme `GET /stats`, toutes les 2 s). L'API regarde OpenSearch chaque seconde tant qu'un navigateur est connecté ; à la connexion, l'historique n'est pas renvoyé : l'interface le lit par les routes REST.
 
-Le simulateur expose les mêmes routes `/demo/...` sur le port 8100 ; l'API les relaie.
+Le simulateur expose les mêmes routes `/demo/...` sur le port 8100 ; l'API les relaie. L'API vérifie les valeurs avant de relayer (vitesse positive, 1 à 20 DataNodes, type de panne parmi les 11, 1 à 50 blocs) et répond 503 « Simulateur injoignable » si le simulateur ne répond pas.
 
 ## 11. Modèles et fichiers de référence
 
@@ -281,3 +282,4 @@ Le simulateur expose les mêmes routes `/demo/...` sur le port 8100 ; l'API les 
 - 9 décembre 2026 : première version.
 - 1er janvier 2027 : routes de l'API complétées pour l'interface (UI-01) : `GET /logs`, `GET /modeles`, champs de `/stats`, `/noeuds` et `/sante` ; `statut` multiple dans `GET /alertes`.
 - 1er janvier 2027 : message `lignes` dans le WebSocket (UI-02).
+- 1er janvier 2027 : route `GET /demo/etat` (le simulateur la fournit) et vérification des valeurs par l'API (UI-03).
