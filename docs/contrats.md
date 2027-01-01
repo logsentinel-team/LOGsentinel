@@ -231,19 +231,27 @@ Le cœur est un seul programme Python (`systeme/coeur/main.py`) avec des files d
 
 | Méthode et route | Rôle |
 |---|---|
-| `GET /alertes?couleur=&statut=&type=&limite=` | liste, la plus récemment mise à jour en premier |
+| `GET /alertes?couleur=&statut=&type=&limite=` | liste, la plus récemment mise à jour en premier ; `statut` accepte plusieurs valeurs (`ouverte,vue`) |
 | `GET /alertes/{id}` | une alerte complète |
 | `PATCH /alertes/{id}` | changer le statut : `{"statut": "vue"}` |
-| `GET /alertes/{id}/logs` | les lignes de log du bloc |
-| `GET /alertes/{id}/trace` | la trace liée et ses spans |
-| `GET /noeuds` | état des nœuds |
-| `GET /stats` | lignes par seconde, nombre d'alertes rouges et orange |
-| `GET /sante` | état des composants (simulateur, adaptateur, cœur, OpenSearch) |
+| `GET /alertes/{id}/logs` | les lignes de log du bloc, dans l'ordre ; une ligne qui a déclenché une détection porte `detection` |
+| `GET /alertes/{id}/trace` | `{"trace_id", "trace", "spans"}` : la trace liée (ou `null`) et ses spans dans l'ordre |
+| `GET /noeuds` | état des nœuds, avec `lignes_par_seconde` (dernière minute) et `activite` (lignes par seconde, 20 tranches de 30 s) |
+| `GET /logs?noeud=&niveau=&apres=&detections=&limite=` | dernières lignes arrivées, les plus récentes en premier, avec `detection` si elles en ont déclenché une |
+| `GET /stats` | chiffres du tableau de bord (voir ci-dessous) |
+| `GET /sante` | état des composants : OpenSearch, collecteur, simulateur, dernière ligne reçue, nombre de documents à chaque étape, fichiers des modèles |
+| `GET /modeles` | les modèles figés et leurs scores sur test, lus dans `hdfs_v1/temps_reel/resultats/` et `hdfs_v3/modele_final/` |
 | `POST /demo/demarrer`, `/demo/pause`, `/demo/reinitialiser` | contrôle, relayé au simulateur |
 | `POST /demo/vitesse` | `{"vitesse": 100}` |
 | `POST /demo/noeuds` | `{"nombre": 4}` |
 | `POST /demo/injecter` | `{"type_panne": "Proc_killDN", "nombre": 3}` |
 | `POST /demo/arreter_noeud` | `{"noeud_id": "datanode-02"}` |
+
+`GET /stats` renvoie `lignes_par_seconde`, `alertes_rouges` et `alertes_orange` (non résolues), `alertes_resolues`, `noeuds_actifs`, `noeuds_total`, `datanodes_total`, `sessions_notees`, `debit` (lignes par seconde sur 10 minutes, par tranches de 30 s, heure réelle d'arrivée), `detections_par_minute` (`deeplog`, `regles`, `ocsvm` sur les 12 dernières minutes du cluster, calées sur la dernière détection) et `types_panne` (diagnostics faits, par type).
+
+Une détection sur une ligne : `{"source": "regle_jamais_vu", "couleur": "rouge", "resume": "Règle : E7 jamais vu"}`, quand une détection du même bloc porte le même événement.
+
+L'heure du cluster est accélérée par le simulateur : l'API ne la compare jamais à l'heure de la machine. Les débits en direct utilisent `ingere_le`.
 
 WebSocket `ws://localhost:8000/ws` : messages `{"type": ..., "donnees": ...}` avec `type` parmi `detection`, `alerte` (alerte créée ou mise à jour, objet complet), `noeuds` (état de tous les nœuds, toutes les 2 s), `stats` (toutes les 2 s).
 
@@ -271,3 +279,4 @@ Le simulateur expose les mêmes routes `/demo/...` sur le port 8100 ; l'API les 
 ## Journal des modifications
 
 - 9 décembre 2026 : première version.
+- 1er janvier 2027 : routes de l'API complétées pour l'interface (UI-01) : `GET /logs`, `GET /modeles`, champs de `/stats`, `/noeuds` et `/sante` ; `statut` multiple dans `GET /alertes`.

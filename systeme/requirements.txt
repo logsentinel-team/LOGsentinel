@@ -10,5 +10,6 @@ opensearch-py
 fastapi
 uvicorn[standard]
 httpx
+pytest
 # PyTorch CPU pour DeepLog, à installer à part :
 #   pip install torch --index-url https://download.pytorch.org/whl/cpu
