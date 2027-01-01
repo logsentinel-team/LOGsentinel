@@ -44,9 +44,10 @@ Chaque pièce a son test : `python systeme/adaptateur/valider_analyse.py`, `test
 - **SIM** : écrire les lignes dans `donnees_simulees/logs/<nœud>/hdfs-<rôle>.log` ; envoyer les spans en
   `POST` sur `URL_COLLECTEUR` (`http://localhost:8200` sur le PC, `http://collecteur:8200` dans Docker) et
   réessayer en cas de réponse 503. À la remise à zéro, vider ou supprimer les fichiers de logs.
-- **UI** : l'API relaie les routes `/demo` vers `URL_SIMULATEUR`.
-- **SIM et UI** : quand votre service est prêt, retirer la ligne `profiles: ["a_venir"]` de votre service dans
-  `docker-compose.yml`. UI ajoute un `Dockerfile` dans `interface/`.
+- **UI** : l'API relaie les routes `/demo` vers `URL_SIMULATEUR`. L'interface est dans le lancement normal
+  (port 5173) ; voir `interface/README.md`.
+- **SIM** : quand le simulateur est prêt, retirer la ligne `profiles: ["a_venir"]` de son service dans
+  `docker-compose.yml`.
 
 ## Démarrer
 

@@ -1,6 +1,6 @@
 # LOGsentinel : tout le projet en une commande (tâche INF).
 #   docker compose up -d --build        lance tout ce qui est prêt
-#   docker compose --profile a_venir up -d   ajoute le simulateur et l'interface quand SIM et UI sont prêts
+#   docker compose --profile a_venir up -d   ajoute le simulateur quand SIM est prêt
 #   docker compose down                 arrête tout (les données restent) ; down -v efface aussi OpenSearch
 
 # Réglages communs aux services Python : une seule image, le code du dépôt monté dans /app
@@ -102,7 +102,7 @@ services:
       init-index:
         condition: service_completed_successfully
 
-  # Pas encore prêts : à passer dans le lancement normal (retirer « profiles ») quand SIM-08 et UI-04 sont faits
+  # Pas encore prêt : à passer dans le lancement normal (retirer « profiles ») quand SIM-08 est fait
   simulateur:
     <<: *python
     profiles: ["a_venir"]
@@ -114,12 +114,12 @@ services:
       collecteur:
         condition: service_healthy
 
+  # Interface React construite puis servie par nginx, qui relaie /api vers le conteneur api
   interface:
-    profiles: ["a_venir"]
     container_name: logsentinel-interface
     build: ./systeme/interface
     ports:
-      - "5173:5173"
+      - "5173:80"
     depends_on:
       - api
     restart: unless-stopped
