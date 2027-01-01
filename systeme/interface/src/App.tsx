@@ -8,6 +8,7 @@ import { FournisseurDirect } from "@/lib/direct";
 
 // Un fichier par écran, chargé à la première visite
 const TableauDeBord = lazy(() => import("@/pages/TableauDeBord"));
+const Alertes = lazy(() => import("@/pages/Alertes"));
 const FluxDirect = lazy(() => import("@/pages/FluxDirect"));
 const Noeuds = lazy(() => import("@/pages/Noeuds"));
 
@@ -53,6 +54,7 @@ export default function App() {
             <Suspense fallback={<Chargement />}>
               <Routes>
                 <Route path="/" element={<TableauDeBord />} />
+                <Route path="/alertes" element={<Alertes />} />
                 <Route path="/flux" element={<FluxDirect />} />
                 <Route path="/noeuds" element={<Noeuds />} />
                 <Route path="*" element={<PageIntrouvable />} />
