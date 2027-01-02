@@ -47,10 +47,11 @@ function CarteDiagnostic({ alerte }: { alerte: Alerte }) {
   const sansDiagnostic: Record<string, string> = {
     trace_introuvable: "Aucune trace n'a été reçue pour ce bloc après 10 essais. L'alerte reste valable, mais sans diagnostic du type de panne.",
     sans_trace: "Les lignes de ce bloc ne portent aucun trace_id : le diagnostic du type de panne est impossible. L'alerte reste valable.",
+    trace_incomplete: "La trace liée a été reçue mais n'est pas terminée : le diagnostic du type de panne n'est pas lancé sur une trace incomplète. L'alerte reste valable.",
     erreur_modele: "Le modèle de diagnostic a échoué sur cette trace. L'alerte reste valable ; relancer le cœur si l'erreur se répète.",
   };
   if (sansDiagnostic[d.statut]) {
-    const libelles: Record<string, string> = { trace_introuvable: "Trace introuvable", sans_trace: "Sans trace", erreur_modele: "Erreur du modèle" };
+    const libelles: Record<string, string> = { trace_introuvable: "Trace introuvable", trace_incomplete: "Trace incomplète", sans_trace: "Sans trace", erreur_modele: "Erreur du modèle" };
     const libelle = libelles[d.statut];
     return (
       <Carte titre="Diagnostic" droite={<Pastille ton="neutre">{libelle}</Pastille>}>
@@ -88,9 +89,6 @@ function CarteDiagnostic({ alerte }: { alerte: Alerte }) {
             {incertain ? " : trop proche du premier, vérifier à la main avant de conclure." : ""}
           </p>
         </>
-      )}
-      {d.statut === "trace_incomplete" && (
-        <p className="mt-2 text-xs text-suspect-texte">Diagnostic fait sur une trace pas encore terminée.</p>
       )}
     </Carte>
   );

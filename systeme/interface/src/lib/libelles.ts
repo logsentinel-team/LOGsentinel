@@ -75,9 +75,10 @@ export function diagnosticCourt(a: Alerte) {
   if (a.couleur === "orange") return "Suspect (DeepLog)";
   switch (d?.statut) {
     case "ok":
-    case "trace_incomplete":
     case "incertain":
       return d.type ?? "Diagnostic sans type";
+    case "trace_incomplete":
+      return "Trace incomplète";
     case "trace_introuvable":
       return "Trace introuvable";
     case "sans_trace":
@@ -96,11 +97,10 @@ export function etatAlerte(a: Alerte): { libelle: string; ton: Ton } {
   switch (a.diagnostic?.statut) {
     case "ok":
       return { libelle: "Diagnostiquée", ton: "rouge" };
-    case "trace_incomplete":
-      return { libelle: "Diagnostiquée, trace incomplète", ton: "rouge" };
     case "incertain":
       return { libelle: "Incertain", ton: "orange" };
     case "trace_introuvable":
+    case "trace_incomplete":
     case "sans_trace":
       return { libelle: "Sans diagnostic", ton: "neutre" };
     case "erreur_modele":
@@ -111,31 +111,33 @@ export function etatAlerte(a: Alerte): { libelle: string; ton: Ton } {
 }
 
 export function aUnDiagnostic(a: Alerte) {
-  return ["ok", "trace_incomplete", "incertain"].includes(a.diagnostic?.statut) && !!a.diagnostic.type;
+  return ["ok", "incertain"].includes(a.diagnostic?.statut) && !!a.diagnostic.type;
 }
 
 /** Une raison de la détection (explication.raisons_detection) en titre et détail. */
 export function raisonDetection(r: RaisonDetection) {
   const ev = r.evenement ? evenement(r.evenement) : "";
-  const fois = (n?: number) => (n === undefined ? "" : `${n} fois`);
+  const fois = (n?: number | null) => (n == null ? "" : `${n} fois`);
   switch (r.type) {
     case "jamais_vu":
-      return { titre: "Événement jamais vu en normal", detail: `${ev}, ${fois(r.valeur)}` };
+      return { titre: "Événement jamais vu en normal", detail: r.valeur != null ? `${ev}, ${fois(r.valeur)}` : ev };
     case "au_dessus_maximum":
     case "maximum":
       return {
         titre: "Compte au-dessus du maximum normal",
-        detail: `${ev} : ${fois(r.valeur)}, au plus ${r.habituel} dans un bloc normal`,
+        detail: r.habituel != null ? `${ev} : ${fois(r.valeur)}, au plus ${r.habituel} dans un bloc normal` : `${ev} : ${fois(r.valeur)}`,
       };
     case "deeplog":
       return { titre: "Événement inattendu pour DeepLog", detail: `${ev}, hors des 5 événements prévus` };
+    case "ocsvm":
+      return { titre: "Session anormale pour le One-Class SVM", detail: "compteurs de la session loin des sessions normales" };
     case "ecart_mediane":
     case "ecart":
-      return { titre: ev || "Écart à l'habitude", detail: `${fois(r.valeur)}, contre ${r.habituel} d'habitude` };
+      return { titre: ev || "Écart à l'habitude", detail: r.habituel != null ? `${fois(r.valeur)}, contre ${r.habituel} d'habitude` : fois(r.valeur) };
     default:
       return {
         titre: ev || r.type,
-        detail: r.valeur !== undefined ? `${fois(r.valeur)}${r.habituel !== undefined ? `, contre ${r.habituel} d'habitude` : ""}` : "",
+        detail: r.valeur != null ? `${fois(r.valeur)}${r.habituel != null ? `, contre ${r.habituel} d'habitude` : ""}` : "",
       };
   }
 }

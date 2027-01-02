@@ -12,7 +12,7 @@ from opensearchpy import NotFoundError
 from systeme.commun.config import index
 
 SOURCES_REGLES = ("regle_jamais_vu", "regle_maximum")
-DIAGNOSTICS_FAITS = ("ok", "trace_incomplete", "incertain")
+DIAGNOSTICS_FAITS = ("ok", "incertain")
 
 
 def maintenant():
@@ -203,7 +203,7 @@ class Depot:
                                    "regles": sum(n.get(s, 0) for s in SOURCES_REGLES),
                                    "ocsvm": n.get("ocsvm", 0)})
 
-        types = self._chercher("alertes", {"size": 0, "query": {"terms": {"diagnostic.statut": ["ok", "trace_incomplete"]}},
+        types = self._chercher("alertes", {"size": 0, "query": {"term": {"diagnostic.statut": "ok"}},
                                            "aggs": {"t": {"terms": {"field": "diagnostic.type", "size": 20}}}})
         return {
             "lignes_par_seconde": round(self._compter("logs", {"range": {"ingere_le": {

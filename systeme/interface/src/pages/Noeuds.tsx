@@ -82,7 +82,7 @@ export default function Noeuds() {
               <Squelette className="h-full w-full" />
             ) : (
               <ResponsiveContainer width="100%" height="100%">
-                <LineChart data={donnees} margin={{ top: 8, right: 16, left: -20, bottom: 0 }}>
+                <LineChart data={donnees} margin={{ top: 8, right: 40, left: -20, bottom: 0 }}>
                   <XAxis dataKey="t" tick={{ fontSize: 11, fill: "#94a3b8" }} tickLine={false} axisLine={{ stroke: "#e2e8f0" }} interval={3} tickFormatter={(t) => (t === "0" ? "maintenant" : `-${t} min`)} />
                   <YAxis tick={{ fontSize: 11, fill: "#94a3b8" }} tickLine={false} axisLine={false} />
                   <Tooltip formatter={(v, nom) => [`${parSeconde(Number(v))} lignes/s`, String(nom)]} labelFormatter={(t) => (t === "0" ? "maintenant" : `il y a ${t} min`)} />
