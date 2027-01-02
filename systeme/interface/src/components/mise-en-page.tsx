@@ -122,10 +122,10 @@ export function BarreLaterale() {
                   <span
                     className={cn(
                       "rounded-full bg-alerte text-[11px] leading-4 font-semibold text-white",
-                      replie ? "absolute top-1 right-1 size-4 text-center" : "min-w-5 px-1.5 text-center",
+                      replie ? "absolute top-0.5 right-0.5 min-w-4 px-1 text-center text-[10px]" : "min-w-5 px-1.5 text-center",
                     )}
                   >
-                    {replie ? "" : rouges}
+                    {replie && rouges > 9 ? "9+" : rouges}
                   </span>
                 )}
               </NavLink>
