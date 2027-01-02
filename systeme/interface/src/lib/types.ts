@@ -99,9 +99,9 @@ export interface Raison {
 
 export interface RaisonDetection {
   type: string;
-  evenement?: string;
-  valeur?: number;
-  habituel?: number;
+  evenement?: string | null;
+  valeur?: number | null;
+  habituel?: number | null;
 }
 
 export interface Diagnostic {

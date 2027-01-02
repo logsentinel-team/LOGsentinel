@@ -6,7 +6,7 @@ import { Bar, BarChart, CartesianGrid, Line, LineChart, ResponsiveContainer, Too
 import { CarteKpi, CarteNoeud, trierNoeuds } from "@/components/cartes";
 import { FenetreInjection } from "@/components/injection";
 import { Contenu, EnTete } from "@/components/mise-en-page";
-import { Carte, Pastille, Squelette, Vide } from "@/components/ui";
+import { Carte, INFOBULLE, Pastille, Squelette, Vide } from "@/components/ui";
 import { api } from "@/lib/api";
 import { fusionnerAlerte, useDirect, useMessages } from "@/lib/direct";
 import { heure, nombre, parSeconde, pourcent } from "@/lib/format";
@@ -80,7 +80,7 @@ export default function TableauDeBord() {
                     <CartesianGrid stroke="#e2e8f0" strokeDasharray="4 4" vertical={false} />
                     <XAxis dataKey="heure" tick={AXE} tickLine={false} axisLine={{ stroke: "#e2e8f0" }} interval="preserveStartEnd" minTickGap={40} />
                     <YAxis tick={AXE} tickLine={false} axisLine={false} allowDecimals={false} />
-                    <Tooltip formatter={(v) => [parSeconde(Number(v)), "lignes par seconde"]} labelFormatter={(l) => `${l}`} />
+                    <Tooltip {...INFOBULLE} formatter={(v) => [parSeconde(Number(v)), "lignes par seconde"]} labelFormatter={(l) => `${l}`} />
                     <Line type="monotone" dataKey="lignes_par_seconde" stroke="#2563c9" strokeWidth={2} dot={false} isAnimationActive={false} />
                   </LineChart>
                 </ResponsiveContainer>
@@ -100,7 +100,7 @@ export default function TableauDeBord() {
                   <BarChart data={detections} margin={{ top: 8, right: 8, left: -28, bottom: 0 }}>
                     <XAxis dataKey="heure" tick={AXE} tickLine={false} axisLine={{ stroke: "#e2e8f0" }} interval="preserveStartEnd" minTickGap={24} />
                     <YAxis tick={AXE} tickLine={false} axisLine={false} allowDecimals={false} />
-                    <Tooltip formatter={infoBulle} />
+                    <Tooltip {...INFOBULLE} formatter={infoBulle} />
                     <Bar dataKey="deeplog" name="DeepLog" stackId="d" fill={COULEURS.deeplog} isAnimationActive={false} />
                     <Bar dataKey="regles" name="Règles" stackId="d" fill={COULEURS.regles} isAnimationActive={false} />
                     <Bar dataKey="ocsvm" name="One-Class SVM" stackId="d" fill={COULEURS.ocsvm} radius={[2, 2, 0, 0]} isAnimationActive={false} />

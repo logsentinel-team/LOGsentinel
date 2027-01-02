@@ -5,7 +5,7 @@ import { Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "rec
 import { CarteNoeud, trierNoeuds } from "@/components/cartes";
 import { Contenu, EnTete } from "@/components/mise-en-page";
 import { useNotifier } from "@/components/notifications";
-import { Bouton, Carte, Pastille, Squelette } from "@/components/ui";
+import { Bouton, Carte, INFOBULLE, Pastille, Squelette } from "@/components/ui";
 import { api, ErreurApi } from "@/lib/api";
 import { useDirect } from "@/lib/direct";
 import { decimal, parSeconde } from "@/lib/format";
@@ -82,10 +82,10 @@ export default function Noeuds() {
               <Squelette className="h-full w-full" />
             ) : (
               <ResponsiveContainer width="100%" height="100%">
-                <LineChart data={donnees} margin={{ top: 8, right: 16, left: -20, bottom: 0 }}>
-                  <XAxis dataKey="t" tick={{ fontSize: 11, fill: "#94a3b8" }} tickLine={false} axisLine={{ stroke: "#e2e8f0" }} interval={3} tickFormatter={(t) => (t === "0" ? "maintenant" : `-${t} min`)} />
+                <LineChart data={donnees} margin={{ top: 12, right: 16, left: -20, bottom: 0 }}>
+                  <XAxis dataKey="t" tick={<GraduationTemps />} tickLine={false} axisLine={{ stroke: "#e2e8f0" }} interval={3} />
                   <YAxis tick={{ fontSize: 11, fill: "#94a3b8" }} tickLine={false} axisLine={false} />
-                  <Tooltip formatter={(v, nom) => [`${parSeconde(Number(v))} lignes/s`, String(nom)]} labelFormatter={(t) => (t === "0" ? "maintenant" : `il y a ${t} min`)} />
+                  <Tooltip {...INFOBULLE} formatter={(v, nom) => [`${parSeconde(Number(v))} lignes/s`, String(nom)]} labelFormatter={(t) => (t === "0" ? "maintenant" : `il y a ${t} min`)} />
                   {liste.map((n, i) => (
                     <Line key={n.noeud_id} dataKey={n.noeud_id} stroke={COULEURS[i % COULEURS.length]} strokeWidth={2} dot={false} isAnimationActive={false} />
                   ))}
@@ -105,5 +105,19 @@ export default function Noeuds() {
         </Carte>
       </Contenu>
     </>
+  );
+}
+
+/** Graduation de l'axe du temps : le premier libellé est calé à gauche et « maintenant » à droite,
+ *  pour qu'aucun ne soit coupé par le bord du graphique. */
+function GraduationTemps(props: { x?: number; y?: number; index?: number; visibleTicksCount?: number; payload?: { value: string } }) {
+  const { x = 0, y = 0, index = 0, visibleTicksCount = 0, payload } = props;
+  const valeur = payload?.value ?? "";
+  const dernier = index === visibleTicksCount - 1 || valeur === "0";
+  const ancre = index === 0 ? "start" : dernier ? "end" : "middle";
+  return (
+    <text x={x} y={y + 12} textAnchor={ancre} fontSize={11} fill="#94a3b8">
+      {valeur === "0" ? "maintenant" : `-${valeur} min`}
+    </text>
   );
 }
