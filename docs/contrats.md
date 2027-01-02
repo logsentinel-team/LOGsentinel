@@ -195,7 +195,7 @@ Une alerte par bloc, dans l'index `alertes`, avec `alerte_id` égal au `block_id
 
 - `couleur` : `orange` tant que seule DeepLog a signalé le bloc, `rouge` dès qu'une règle ou le One-Class SVM le signale. Une alerte ne redescend jamais de rouge à orange.
 - `statut` : `ouverte`, `vue` ou `resolue` (changé par l'utilisateur depuis l'interface).
-- `diagnostic.statut` : `en_attente`, `ok`, `sans_trace` (aucun trace_id dans les lignes du bloc), `trace_introuvable` (10 essais sans trace), `trace_incomplete` (diagnostic fait sur une trace pas finie), `erreur_modele`, `incertain` (confiance sous 50 %). Pas de diagnostic tant que l'alerte est orange.
+- `diagnostic.statut` : `en_attente`, `ok`, `sans_trace` (aucun trace_id dans les lignes du bloc), `trace_introuvable` (10 essais sans trace), `trace_incomplete` (trace reçue mais pas finie : aucun diagnostic du type de panne n'est lancé), `erreur_modele`, `incertain` (confiance sous 50 %). Pas de diagnostic tant que l'alerte est orange ; `en_attente` est alors le placeholder imposé par le schéma, sans inférence lancée.
 - `explication.etat` : `en_attente` pendant le diagnostic, puis `prete`. Le texte des couches 1 et 2 est écrit tout de suite.
 
 ## 8. Index OpenSearch
@@ -287,5 +287,5 @@ Le simulateur expose les mêmes routes `/demo/...` sur le port 8100 ; l'API les 
 - 1er janvier 2027 : route `GET /demo/etat` (le simulateur la fournit) et vérification des valeurs par l'API (UI-03).
 - 1er janvier 2027 : écrans et adresses de l'interface (UI-04) ; l'interface est servie par nginx dans Docker, port 5173.
 - 1er janvier 2027 : écran Démo (UI-07) limité aux commandes de la partie 10 ; la part de blocs anormaux et le choix du nœud cible de la maquette sont retirés, le simulateur ne les reçoit pas.
-- Chaque entrée historique conserve detection_id pour ignorer une détection déjà traitée (idempotence).
 - 1er janvier 2027 : ALE ajoute detection_id aux entrées d’historique afin de garantir l’idempotence.
+- 2 janvier 2027 : le contrat précise que `trace_incomplete` indique une trace incomplète sans diagnostic de panne, conformément au comportement d’ALE.
