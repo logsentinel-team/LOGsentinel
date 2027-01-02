@@ -54,7 +54,7 @@ export default function App() {
       <FournisseurNotifications>
         <div className="flex min-h-screen">
           <BarreLaterale />
-          <main className="min-w-0 flex-1">
+          <main className="min-w-0 flex-1 overflow-x-clip">
             <Suspense fallback={<Chargement />}>
               <Routes>
                 <Route path="/" element={<TableauDeBord />} />

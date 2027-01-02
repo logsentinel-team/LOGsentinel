@@ -219,3 +219,11 @@ export function Courbe({ valeurs, couleur, hauteur = 28 }: { valeurs: number[]; 
     </svg>
   );
 }
+
+/** Réglages communs des infobulles des graphiques : pas d'animation (elle partait du coin du graphique
+ *  et faisait apparaître une barre de défilement), et l'infobulle reste dans le graphique. */
+export const INFOBULLE = {
+  isAnimationActive: false,
+  allowEscapeViewBox: { x: false, y: false },
+  wrapperStyle: { outline: "none", zIndex: 10 },
+} as const;
